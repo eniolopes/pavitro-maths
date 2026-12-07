@@ -134,6 +134,11 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 40px;color:var(--muted);
 @media (max-width:600px){body{font-size:16px}:root{--cell:28px}table.cc,table.ld{font-size:1.35rem}.hero{padding:18px}h1{font-size:1.6rem}}
 @media (prefers-reduced-motion:reduce){.t{transition:none}.pop,.flipin,.fadein{animation:none}}
 
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#21242c;color:#fff;padding:12px 18px;border-radius:12px;z-index:80;max-width:min(92%,520px);box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;font-weight:600;text-align:center}
+#toast.show{display:block}
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,36,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-bg .card{max-width:480px;width:100%}
+
 </style>
 </head>
 <body>
@@ -214,7 +219,7 @@ function applyDataTo(root) {
   });
 }
 /* spec: {title, intro, fields:[{id,label,value,type}], random(), build(vals) -> {steps:[{note,html}]} | {error} } */
-function mountAnim(host, spec) {
+function mountAnim(host, spec, meta) {
   const box = document.createElement('div'); box.className = 'anim';
   const fields = spec.fields || [];
   box.innerHTML = `<h3>${spec.title}</h3>${spec.intro ? `<p class="muted" style="margin:.2em 0 .6em">${spec.intro}</p>` : ''}
@@ -257,6 +262,7 @@ function mountAnim(host, spec) {
   });
   $$('[data-f]', box).forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') build(); }));
   build();
+  if (meta && meta.lesson && typeof logView === 'function') logView('animation', meta.lesson, spec.title);
   return { box, build, get steps() { return steps; }, stop };
 }
 const stageHTML = h => `<div class="stage">${h}</div>`;
@@ -963,7 +969,7 @@ function correctAnswerHTML(q) { if (q.kind === 'qr') return `${q.qr[0]} remainde
 function wireMC(root) { $$('.choice', root).forEach(l => l.addEventListener('click', () => { $$('.choice', root).forEach(x => x.classList.remove('sel')); l.classList.add('sel'); })); }
 
 function mountExercise(host, id) {
-  const gens = LESSON_GENS[id]; let q, done, hinted, lastGen;
+  const gens = LESSON_GENS[id]; let q, done, hinted, lastGen, t0 = Date.now(), tries = 0, firstAnswerAt = null, firstInputAt = null, attempts = [];
   const wrap = document.createElement('div'); host.appendChild(wrap);
   function newQ() { let g, k = 0; do { g = pick(gens); k++; } while (g === lastGen && k < 10); lastGen = g; return g(); }
   function streakHTML() { const S = loadState(), ls = lessonState(S, id); return `<div class="streak"><div class="dots" aria-label="streak">${Array.from({ length: MASTERY }, (_, i) => `<i class="${i < ls.streak ? 'on' : ''}"></i>`).join('')}</div><span><b>${Math.min(ls.streak, MASTERY)}/${MASTERY}</b> in a row ${ls.mastered ? '<span class="badge ok">★ Mastered!</span>' : '<span class="muted">– get 5 right in a row to master this lesson</span>'}</span></div>`; }
@@ -971,6 +977,12 @@ function mountExercise(host, id) {
     done = false; hinted = false; q = q || newQ(); window.__cur = q;
     wrap.innerHTML = `<div class="card qcard">${streakHTML()}<div class="prompt">${q.prompt}</div>${inputsHTML(q, 'x')}<div class="fbs"></div><div class="row"><button class="btn" data-a="check">Check</button><button class="btn sec" data-a="hint">💡 Hint</button></div></div>`;
     wireMC(wrap); const inp = $('.ans-in', wrap); if (inp && !('ontouchstart' in window)) inp.focus();
+    t0 = Date.now(); tries = 0; firstAnswerAt = null; firstInputAt = null; attempts = [];
+    if (!wrap._inListen) {
+      wrap._inListen = true;
+      const markIn = () => { if (!firstInputAt) firstInputAt = Date.now(); };
+      wrap.addEventListener('input', markIn); wrap.addEventListener('change', markIn);
+    }
   }
   function fb(cls, html) { $('.fbs', wrap).innerHTML = `<div class="fb ${cls}">${html}</div>` + ($('.fbs', wrap).dataset.extra || ''); }
   wrap.addEventListener('click', e => {
@@ -994,11 +1006,16 @@ function mountExercise(host, id) {
       $('.fbs', wrap).innerHTML = `<div class="fb no">❌ Not quite${r.note ? '. ' + r.note : ''}. The correct answer is <b>${correctAnswerHTML(q)}</b>.</div><div class="fb info" style="font-weight:400"><b>Here's the working:</b>${q.working}</div>`;
     }
     saveState(S); setNavPill();
+    tries++; if (!firstAnswerAt) firstAnswerAt = Date.now();
+    const raw = (typeof rawAnswerOf === 'function' ? rawAnswerOf(q, v) : String(v == null ? '' : v));
+    const errorType = (typeof classifyError === 'function' ? classifyError(q, v, r) : null);
+    attempts.push({ raw, correct: r.status === 'ok', errorType, seconds: Math.max(0, Math.round((Date.now() - t0) / 1000)), hint: !!hinted });
+    logEvent({ type: 'practice', t: nowISO(), lesson: id, lessonTitle: lessonTitle(id), generator: q.generator || null, skill: q.skill || null, subskills: q.subskills || [], params: q.params || {}, question: plainText(q.prompt), rawAnswer: raw, answer: plainText(userAnswerText(q, v)), correctAnswer: plainText(correctAnswerHTML(q)), correct: r.status === 'ok', errorType, hint: !!hinted, hintStep: hinted ? 1 : 0, hintStepsUsed: hinted ? 1 : 0, seconds: Math.max(0, Math.round((Date.now() - t0) / 1000)), timeToFirstAnswerSeconds: firstAnswerAt ? Math.max(0, Math.round((firstAnswerAt - t0) / 1000)) : null, timeToFirstInputSeconds: firstInputAt ? Math.max(0, Math.round((firstInputAt - t0) / 1000)) : null, tries, attempts: attempts.slice(), watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(id) : { animation: false, example: false }) });
     if (q.kind === 'mc') $$('.choice', wrap).forEach((l, i) => { if (q.choices[i].correct) l.classList.add('right'); else if (l.classList.contains('sel')) l.classList.add('wrong'); });
     $$('.ans-in', wrap).forEach(i => i.readOnly = true);
     $('[data-a=check]', wrap).outerHTML = '<button class="btn grn" data-a="next">Next question ▶</button>'; $('[data-a=hint]', wrap).disabled = true;
     $('.streak', wrap).outerHTML = streakHTML();
-    if (r.status === 'ok' && ls.mastered && !wasMastered) { confetti(); $('.fbs', wrap).insertAdjacentHTML('beforeend', '<div class="fb ok">🏆 You\'ve <b>mastered</b> this lesson! Keep practising or move on to the next one.</div>'); }
+    if (r.status === 'ok' && ls.mastered && !wasMastered) { logEvent({ type: 'mastery', t: nowISO(), lesson: id, lessonTitle: lessonTitle(id) }); confetti(); $('.fbs', wrap).insertAdjacentHTML('beforeend', '<div class="fb ok">🏆 You\'ve <b>mastered</b> this lesson! Keep practising or move on to the next one.</div>'); }
     const nb = $('[data-a=next]', wrap); if (nb && !('ontouchstart' in window)) nb.focus();
   }
   render();
@@ -1015,11 +1032,14 @@ function renderHome() {
   <h2>Lessons</h2><div class="grid">${LESSONS.map(l => { const ls = lessonState(S, l.id); return `<a class="lcard ${ls.mastered ? 'done' : ''}" href="#/lesson/${l.id}"><div><span class="n">${ls.mastered ? '★' : l.id}</span><span class="t">${l.emoji} ${l.title}</span></div><p>${l.blurb}</p>${dotsHTML(ls)}<div class="muted" style="font-size:.85rem;margin-top:6px">${ls.mastered ? 'Mastered' : ls.answered ? `${ls.correct}/${ls.answered} correct so far` : 'Not started'}</div></a>`; }).join('')}</div>
   <h2>Unit quiz</h2><a class="lcard" href="#/quiz" style="max-width:600px"><div><span class="n" style="background:var(--purple)">?</span><span class="t">🏁 Unit 2 quiz (15 questions)</span></div><p>A mix of everything from the six lessons. You'll see your score and the working for anything you got wrong. You can retry with new questions.</p><div class="muted">${qb == null ? 'Not taken yet' : `Best score: <b>${qb}/15</b> · attempts: ${S.quiz.attempts}`}</div></a>
   <div class="callout b" style="margin-top:22px"><b>How this works:</b> each lesson has <b>Watch</b> (animated explanations you can step through), <b>Worked example</b> and <b>Practise</b> (endless new questions, get 5 in a row to master it). Your progress is saved on this device.</div>
-  <p style="margin-top:20px"><button class="linkbtn" id="reset">Reset my progress</button></p>`;
-  $('#reset').onclick = () => { const b = $('#reset'); if (b.dataset.sure) { saveState({ lessons: {}, quiz: { best: null, attempts: 0 } }); renderHome(); setNavPill(); } else { b.dataset.sure = 1; b.textContent = 'Are you sure? Click again to erase all progress.'; } };
+  <p style="margin-top:22px"><button class="btn" id="send-dad">📤 Send my progress to Dad</button></p>
+  <p class="muted" style="margin-top:8px;max-width:36em">This makes a summary of your work (and a file of the details, if your device can share one). Nothing leaves this device until you choose where to send it — Messages or WhatsApp both work well.</p>
+  <p style="margin-top:16px"><button class="linkbtn" id="reset">Reset my progress</button></p>`;
+  wireSendButton($('#send-dad'));
+  $('#reset').onclick = () => openResetDialog();
 }
 function renderLesson(id, tab) {
-  const L = LESSONS.find(l => l.id === id); if (!L) return renderHome(); tab = tab || 'watch';
+  const L = LESSONS.find(l => l.id === id); if (!L) return renderHome(); tab = tab || 'watch'; if (typeof touchSession === 'function') touchSession('lesson');
   const S = loadState(), ls = lessonState(S, id); const prev = LESSONS.find(l => l.id === id - 1), next = LESSONS.find(l => l.id === id + 1);
   app().innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Lesson ${id}</div><h1>${L.emoji} ${L.title} ${ls.mastered ? '<span class="badge ok">★ Mastered</span>' : ''}</h1>
   <div class="tabs" role="tablist"><button data-t="watch" class="${tab === 'watch' ? 'on' : ''}">▶ Watch &amp; learn</button><button data-t="example" class="${tab === 'example' ? 'on' : ''}">📝 Worked example</button><button data-t="practise" class="${tab === 'practise' ? 'on' : ''}">💪 Practise</button></div><div id="tabbody"></div>
@@ -1028,9 +1048,10 @@ function renderLesson(id, tab) {
   const body = $('#tabbody');
   if (tab === 'watch') {
     body.innerHTML = `<div class="card"><h3>The big ideas</h3><ul class="ideas">${L.ideas.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
-    const holder = document.createElement('div'); body.appendChild(holder); L.anims().forEach(spec => mountAnim(holder, spec));
+    const holder = document.createElement('div'); body.appendChild(holder); L.anims().forEach(spec => mountAnim(holder, spec, { lesson: L.id }));
     body.insertAdjacentHTML('beforeend', `<div class="callout g">Ready? Have a look at the <a href="#/lesson/${id}/example">worked example</a> or jump straight into <a href="#/lesson/${id}/practise">practice</a>.</div>`);
   } else if (tab === 'example') {
+    logView('example', L.id, L.example.title);
     const ex = L.example; body.innerHTML = `<div class="card"><h3>${ex.title}</h3><p style="font-size:1.15rem">${ex.problem}</p><ol class="reveal">${ex.steps.map((s, i) => `<li class="${i ? 'hidden' : ''}">${s}</li>`).join('')}</ol><button class="btn small" id="revbtn">Show next step</button> <button class="btn small sec" id="revall">Show all</button></div><div class="callout g">Now <a href="#/lesson/${id}/practise">try some yourself →</a></div>`;
     const lis = $$('.reveal li', body); const upd = () => { const h = lis.filter(l => l.classList.contains('hidden')); if (!h.length) { $('#revbtn').disabled = true; } };
     $('#revbtn').onclick = () => { const h = lis.find(l => l.classList.contains('hidden')); if (h) { h.classList.remove('hidden'); h.classList.add('fadein'); } upd(); };
@@ -1048,6 +1069,10 @@ function renderQuiz() {
 }
 function startQuiz() {
   const qs = QUIZ_PLAN.map(g => g()); const ans = qs.map(() => null); let i = 0; let unanswered = false;
+  const quizStarted = Date.now(), qTimes = qs.map(() => 0); let qTick = Date.now();
+  const accQ = () => { qTimes[i] += Math.max(0, (Date.now() - qTick) / 1000); qTick = Date.now(); };
+  const qShownAt = qs.map(() => null), firstInputAtQ = qs.map(() => null), firstAnswerAtQ = qs.map(() => null), changeCount = qs.map(() => 0);
+  if (typeof touchSession === 'function') touchSession('quiz');
   const root = app();
   function draw() {
     const q = qs[i];
@@ -1058,22 +1083,33 @@ function startQuiz() {
     else if (q.kind === 'qr' && a) $$('[data-qr]', root).forEach((x, k) => x.value = a[k] || '');
     else if (a != null) { const x = $('[data-ans]', root); if (x) x.value = a; }
     const inp = $('.ans-in', root); if (inp && !('ontouchstart' in window)) inp.focus();
-    $('#qb').onclick = () => { save(); i--; draw(); };
-    $('#qn').onclick = () => { save(); if (i < qs.length - 1) { i++; draw(); } else finish(); };
+    if (!qShownAt[i]) qShownAt[i] = Date.now();
+    const markIn = () => { if (!firstInputAtQ[i]) firstInputAtQ[i] = Date.now(); };
+    const card = $('.qcard', root); if (card) { card.addEventListener('input', markIn); card.addEventListener('change', markIn); card.addEventListener('click', markIn); }
+    $('#qb').onclick = () => { save(); accQ(); i--; qTick = Date.now(); draw(); };
+    $('#qn').onclick = () => { save(); accQ(); if (i < qs.length - 1) { i++; qTick = Date.now(); draw(); } else finish(); };
     root.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'radio') $('#qn').click(); };
   }
-  function save() { const q = qs[i]; const v = readInput(q, root); ans[i] = (q.kind === 'qr') ? (v.some(x => x.trim()) ? v : null) : (q.kind === 'mc' ? v : (String(v).trim() ? v : null)); }
+  function save() { const q = qs[i]; const v = readInput(q, root); const filled = (q.kind === 'qr') ? (Array.isArray(v) && v.some(x => String(x).trim())) : (q.kind === 'mc' ? v != null : (v != null && String(v).trim())); if (filled) { if (!firstAnswerAtQ[i]) firstAnswerAtQ[i] = Date.now(); if (ans[i] != null && JSON.stringify(ans[i]) !== JSON.stringify(v)) changeCount[i]++; } ans[i] = (q.kind === 'qr') ? (v.some(x => x.trim()) ? v : null) : (q.kind === 'mc' ? v : (String(v).trim() ? v : null)); }
   function finish() {
     const missing = ans.map((a, k) => a == null ? k + 1 : null).filter(Boolean);
     if (missing.length && !finish.warned) { finish.warned = true; $('#qmsg').innerHTML = `<b style="color:var(--red)">You haven't answered question${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.</b> Press Finish again to hand in anyway.`; return; }
     const res = qs.map((q, k) => { const a = ans[k]; const r = a == null ? { status: 'wrong' } : checkAnswer(q, a); return { q, a, ok: r.status === 'ok' }; });
     const score = res.filter(r => r.ok).length; const S = loadState(); S.quiz.attempts = (S.quiz.attempts || 0) + 1; S.quiz.best = Math.max(S.quiz.best || 0, score); S.quiz.last = score; saveState(S); setNavPill();
+    accQ();
+    logEvent({ type: 'quiz', t: nowISO(), score, total: qs.length, seconds: Math.max(0, Math.round((Date.now() - quizStarted) / 1000)), questions: res.map((r, k) => {
+      const chk = r.a == null ? { status: 'empty' } : checkAnswer(r.q, r.a);
+      const tFirst = firstAnswerAtQ[k] && qShownAt[k] ? Math.max(0, Math.round((firstAnswerAtQ[k] - qShownAt[k]) / 1000)) : null;
+      const tIn = firstInputAtQ[k] && qShownAt[k] ? Math.max(0, Math.round((firstInputAtQ[k] - qShownAt[k]) / 1000)) : null;
+      const triesQ = r.a == null ? 0 : (1 + (changeCount[k] || 0));
+      return { n: k + 1, lesson: r.q.lesson, generator: r.q.generator || null, skill: r.q.skill || null, subskills: r.q.subskills || [], params: r.q.params || {}, question: plainText(r.q.prompt), rawAnswer: (typeof rawAnswerOf === 'function' ? rawAnswerOf(r.q, r.a) : (r.a == null ? '' : String(r.a))), answer: plainText(userAnswerText(r.q, r.a)), correctAnswer: plainText(correctAnswerHTML(r.q)), correct: r.ok, errorType: (typeof classifyError === 'function' ? classifyError(r.q, r.a, chk) : (r.ok ? null : 'unclassified')), seconds: Math.round(qTimes[k]), timeToFirstAnswerSeconds: tFirst, timeToFirstInputSeconds: tIn, tries: triesQ, watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(r.q.lesson) : { animation: false, example: false }) };
+    }) });
     const msg = score === 15 ? 'Perfect! 🌟 Incredible work.' : score >= 12 ? 'Excellent work! 🎉 You really know Unit 2.' : score >= 9 ? 'Good job! 👍 Look at the ones you missed and have another go.' : 'Keep going! 💪 Practise the lessons you found tricky and try again.';
     if (score >= 12) confetti();
     const lessonsMissed = [...new Set(res.filter(r => !r.ok).map(r => r.q.lesson))].sort();
     root.onkeydown = null;
-    root.innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Quiz results</div><div class="card" style="text-align:center"><div class="score" id="score">${score}/15</div><p style="font-size:1.2rem">${msg}</p>${lessonsMissed.length ? `<p class="muted">Practise: ${lessonsMissed.map(l => `<a href="#/lesson/${l}/practise">Lesson ${l}</a>`).join(', ')}</p>` : ''}<button class="btn" id="retry">Try again with new questions ↻</button> <a class="btn sec" style="text-decoration:none;display:inline-block" href="#/">Back to home</a></div><h2>Review</h2>${res.map((r, k) => `<div class="rv ${r.ok ? 'ok' : 'no'}"><b>${r.ok ? '✅' : '❌'} Question ${k + 1}</b> <span class="muted">(Lesson ${r.q.lesson})</span><div style="margin:.4em 0">${r.q.prompt}</div><div>Your answer: <b>${userAnswerText(r.q, r.a)}</b>${r.ok ? '' : ` &nbsp;·&nbsp; Correct answer: <b class="ans">${correctAnswerHTML(r.q)}</b>`}</div>${r.ok ? '' : `<div style="margin-top:6px"><b>Working:</b>${r.q.working}</div>`}</div>`).join('')}`;
-    window.scrollTo(0, 0); $('#retry').onclick = startQuiz;
+    root.innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Quiz results</div><div class="card" style="text-align:center"><div class="score" id="score">${score}/15</div><p style="font-size:1.2rem">${msg}</p>${lessonsMissed.length ? `<p class="muted">Practise: ${lessonsMissed.map(l => `<a href="#/lesson/${l}/practise">Lesson ${l}</a>`).join(', ')}</p>` : ''}<p style="margin:16px 0"><button class="btn" id="send-dad">📤 Send my progress to Dad</button></p><button class="btn" id="retry">Try again with new questions ↻</button> <a class="btn sec" style="text-decoration:none;display:inline-block" href="#/">Back to home</a></div><h2>Review</h2>${res.map((r, k) => `<div class="rv ${r.ok ? 'ok' : 'no'}"><b>${r.ok ? '✅' : '❌'} Question ${k + 1}</b> <span class="muted">(Lesson ${r.q.lesson})</span><div style="margin:.4em 0">${r.q.prompt}</div><div>Your answer: <b>${userAnswerText(r.q, r.a)}</b>${r.ok ? '' : ` &nbsp;·&nbsp; Correct answer: <b class="ans">${correctAnswerHTML(r.q)}</b>`}</div>${r.ok ? '' : `<div style="margin-top:6px"><b>Working:</b>${r.q.working}</div>`}</div>`).join('')}`;
+    window.scrollTo(0, 0); $('#retry').onclick = startQuiz; wireSendButton($('#send-dad'));
     window.__lastQuiz = { score, res };
   }
   window.__quiz = { qs, ans, setAnswers(a) { a.forEach((x, k) => ans[k] = x); }, finish: () => { finish.warned = true; finish(); } };
@@ -1089,6 +1125,705 @@ function route() {
 window.U2 = { LESSONS, LESSON_GENS, QUIZ_PLAN, checkAnswer, parseInfo, parseInput, colCalc, longDiv, mulSteps, areaSteps, shiftSteps, kcfSteps, barSteps, barInfo, Q, qeq, qToDec, decToQ, loadState, MASTERY, startQuiz, route };
 window.addEventListener('hashchange', route);
 document.addEventListener('DOMContentLoaded', route);
+
+'use strict';
+/* ===== activity log + "Send my progress to Dad" (additive; does not touch pavitro_unit2_v1) ===== */
+const LOG_KEY = 'pavitro_unit2_activity_v1';
+const SCHEMA_VERSION = 1;
+const UNIT_ID = 'grade6-unit2';
+const UNIT_TITLE = 'Arithmetic with rational numbers';
+const MAX_EVENTS = 8000;
+
+function plainText(html) {
+  if (html == null) return '';
+  const d = document.createElement('div');
+  d.innerHTML = String(html);
+  d.querySelectorAll('script,style,.stage,table,svg,img').forEach(e => e.remove());
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function lessonTitle(id) { const L = LESSONS.find(l => l.id === +id); return L ? L.title : ('Lesson ' + id); }
+function nowISO() { return new Date().toISOString(); }
+function localISODate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmtWhen(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtDay(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function fmtDuration(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  if (sec < 60) return sec + ' second' + (sec === 1 ? '' : 's');
+  const m = Math.floor(sec / 60), s = sec % 60;
+  if (m < 60) return s ? m + ' min ' + s + ' sec' : m + ' min';
+  const h = Math.floor(m / 60), mm = m % 60;
+  return mm ? h + ' h ' + mm + ' min' : h + ' h';
+}
+
+function emptyLog() { return { schemaVersion: SCHEMA_VERSION, unitId: UNIT_ID, startedAt: null, events: [], sessions: [] }; }
+function loadLog() {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    if (!raw) return emptyLog();
+    const o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.events)) return emptyLog();
+    return { schemaVersion: SCHEMA_VERSION, unitId: UNIT_ID, startedAt: o.startedAt || (o.events[0] && o.events[0].t) || null, events: o.events, sessions: Array.isArray(o.sessions) ? o.sessions : [] };
+  } catch (e) { return emptyLog(); }
+}
+function saveLog(log) {
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) { /* private mode / quota */ }
+}
+function clearLog() { try { localStorage.removeItem(LOG_KEY); } catch (e) { } }
+
+const IDLE_GAP_MS = 90000;
+const NEW_SESSION_MS = 15 * 60 * 1000;
+function newSessionId() { return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
+function publicSession(s) { return { id: s.id, startedAt: s.startedAt, endedAt: s.endedAt || null, day: s.day, activeSeconds: Math.round(s.activeSeconds || 0), idleSeconds: Math.round(s.idleSeconds || 0), open: !!s.open }; }
+function closeSession(log, s, reason) {
+  if (!s || !s.open) return;
+  const now = Date.now();
+  const last = s.lastActiveAt ? Date.parse(s.lastActiveAt) : now;
+  const gap = Math.max(0, (now - last) / 1000);
+  if (gap * 1000 >= IDLE_GAP_MS) s.idleSeconds = (s.idleSeconds || 0) + gap;
+  else s.activeSeconds = (s.activeSeconds || 0) + gap;
+  s.open = false; s.endedAt = nowISO(); s.endReason = reason || 'idle'; s.lastActiveAt = nowISO();
+}
+function touchSession(reason) {
+  const log = loadLog();
+  if (!log.sessions) log.sessions = [];
+  const now = Date.now();
+  let s = log.sessions.find(x => x.open);
+  if (s && s.lastActiveAt && (now - Date.parse(s.lastActiveAt)) > NEW_SESSION_MS) { closeSession(log, s, 'idle'); s = null; }
+  if (!s) {
+    s = { id: newSessionId(), startedAt: nowISO(), endedAt: null, day: localISODate(new Date()), activeSeconds: 0, idleSeconds: 0, lastActiveAt: nowISO(), open: true };
+    log.sessions.push(s);
+    if (log.sessions.length > 400) log.sessions = log.sessions.slice(-400);
+  } else {
+    const last = Date.parse(s.lastActiveAt) || now;
+    const dt = Math.max(0, (now - last) / 1000);
+    if (dt * 1000 < IDLE_GAP_MS) s.activeSeconds = (s.activeSeconds || 0) + dt;
+    else s.idleSeconds = (s.idleSeconds || 0) + dt;
+    s.lastActiveAt = nowISO();
+  }
+  saveLog(log);
+  return s;
+}
+function initSessionTracking() {
+  if (initSessionTracking._on) return; initSessionTracking._on = true;
+  const bump = () => { const log = loadLog(); if ((log.sessions || []).some(x => x.open) && document.visibilityState !== 'hidden') touchSession('activity'); };
+  ['click', 'keydown', 'pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, bump, { passive: true }));
+  setInterval(() => {
+    const log = loadLog(); const s = (log.sessions || []).find(x => x.open); if (!s) return;
+    if (document.visibilityState === 'hidden') return;
+    const last = Date.parse(s.lastActiveAt) || Date.now();
+    if (Date.now() - last > NEW_SESSION_MS) { closeSession(log, s, 'idle'); saveLog(log); }
+    else if (Date.now() - last < IDLE_GAP_MS) { s.activeSeconds = (s.activeSeconds || 0) + 5; s.lastActiveAt = nowISO(); saveLog(log); }
+  }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    const log = loadLog(); const s = (log.sessions || []).find(x => x.open); if (!s) return;
+    if (document.visibilityState === 'hidden') {
+      const now = Date.now(); const last = Date.parse(s.lastActiveAt) || now; const dt = Math.max(0, (now - last) / 1000);
+      if (dt * 1000 < IDLE_GAP_MS) s.activeSeconds = (s.activeSeconds || 0) + dt;
+      s.lastActiveAt = nowISO(); saveLog(log);
+    } else touchSession('visible');
+  });
+  window.addEventListener('pagehide', () => {
+    const log = loadLog(); const s = (log.sessions || []).find(x => x.open); if (!s) return;
+    const now = Date.now(); const last = Date.parse(s.lastActiveAt) || now; const dt = Math.max(0, (now - last) / 1000);
+    if (dt * 1000 < IDLE_GAP_MS) s.activeSeconds = (s.activeSeconds || 0) + dt;
+    s.lastActiveAt = nowISO(); saveLog(log);
+  });
+}
+function logEvent(ev) {
+  if (!ev || !ev.type) return;
+  if (!ev.t) ev.t = nowISO();
+  const sess = touchSession('event');
+  if (!ev.sessionId) ev.sessionId = sess.id;
+  if (!ev.day) ev.day = sess.day;
+  const log = loadLog();
+  if (!log.startedAt) log.startedAt = ev.t;
+  log.events.push(ev);
+  if (log.events.length > MAX_EVENTS) log.events = log.events.slice(log.events.length - MAX_EVENTS);
+  saveLog(log);
+  return ev;
+}
+function logView(kind, lesson, title) {
+  logEvent({ type: 'view', t: nowISO(), lesson: +lesson, lessonTitle: lessonTitle(lesson), kind: kind, title: title || '' });
+}
+
+function snapshotState() {
+  const S = loadState();
+  const lessons = {};
+  LESSONS.forEach(l => {
+    const ls = (S.lessons && (S.lessons[l.id] || S.lessons[String(l.id)])) || {};
+    lessons[String(l.id)] = { title: l.title, streak: ls.streak || 0, mastered: !!ls.mastered, answered: ls.answered || 0, correct: ls.correct || 0 };
+  });
+  const qz = S.quiz || {};
+  return { lessons, quiz: { best: qz.best == null ? null : qz.best, attempts: qz.attempts || 0, last: qz.last == null ? null : qz.last } };
+}
+
+function buildExport() {
+  const log = loadLog();
+  const snapshot = snapshotState();
+  const exportedAt = nowISO();
+  const filename = 'pavitro-unit2-progress-' + localISODate(new Date()) + '.json';
+  const events = log.events.slice();
+  const snapAns = Object.values(snapshot.lessons).reduce((n, l) => n + (l.answered || 0), 0);
+  const snapQ = snapshot.quiz.attempts || 0;
+  const logAns = events.filter(e => e.type === 'practice').length;
+  const logQ = events.filter(e => e.type === 'quiz').length;
+  const hasSnapWork = snapAns > 0 || snapQ > 0 || Object.values(snapshot.lessons).some(l => l.mastered || l.streak);
+  const preexisting = hasSnapWork && (snapAns > logAns || snapQ > logQ || !events.length);
+  const data = {
+    schemaVersion: SCHEMA_VERSION,
+    unitId: UNIT_ID,
+    unitTitle: UNIT_TITLE,
+    learner: 'Pavitro',
+    exportedAt,
+    filename,
+    snapshot,
+    logStartedAt: log.startedAt,
+    preexistingWork: !!preexisting,
+    note: preexisting
+      ? (events.length
+        ? 'Detailed activity history starts from ' + fmtDay(log.startedAt) + '. Work done before that update is included only in snapshot (streaks, mastery and quiz scores).'
+        : 'No detailed activity log yet. This device was used before the progress log was added, or no work has been recorded since. Current streaks, mastery and quiz scores are in snapshot.')
+      : (events.length ? null : 'No work has been recorded on this device yet.'),
+    sessions: (log.sessions || []).map(publicSession),
+    skills: (typeof SKILL_CATALOG !== 'undefined' ? SKILL_CATALOG : {}),
+    misconceptions: (typeof MISCONCEPTION_CATALOG !== 'undefined' ? MISCONCEPTION_CATALOG : {}),
+    events
+  };
+  const jsonText = JSON.stringify(data, null, 2);
+  const summary = buildSummary(data);
+  return { summary, jsonText, data, filename };
+}
+
+function buildSummary(data) {
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'local time';
+  const snap = data.snapshot;
+  const ev = data.events || [];
+  const lines = [];
+  lines.push("Pavitro's maths progress");
+  lines.push('Unit 2: ' + UNIT_TITLE);
+  lines.push('Exported: ' + fmtWhen(data.exportedAt) + ' (' + tz + ')');
+  lines.push('');
+  lines.push('CURRENT SCORES (saved on this device)');
+  const mastered = Object.values(snap.lessons).filter(l => l.mastered).length;
+  lines.push('Lessons mastered: ' + mastered + ' of 6');
+  LESSONS.forEach(L => {
+    const ls = snap.lessons[String(L.id)] || {};
+    let st;
+    if (ls.mastered) st = '★ Mastered (streak ' + Math.min(ls.streak || 0, MASTERY) + ', ' + (ls.correct || 0) + ' of ' + (ls.answered || 0) + ' practice answers correct)';
+    else if (ls.answered) st = 'In progress (streak ' + (ls.streak || 0) + '/' + MASTERY + ', ' + (ls.correct || 0) + ' of ' + (ls.answered || 0) + ' correct)';
+    else st = 'Not started';
+    lines.push('  ' + L.id + '. ' + L.title + ' — ' + st);
+  });
+  const qz = snap.quiz;
+  if (qz.best == null && !qz.attempts) lines.push('Quiz: not taken yet');
+  else lines.push('Quiz: best ' + (qz.best == null ? '–' : qz.best) + '/15 · ' + (qz.attempts || 0) + ' attempt' + (qz.attempts === 1 ? '' : 's') + (qz.last != null ? ' · last score ' + qz.last + '/15' : ''));
+  lines.push('');
+  lines.push('DETAILED ACTIVITY LOG');
+  if (data.preexistingWork && ev.length) {
+    lines.push('The detailed history starts from ' + fmtDay(data.logStartedAt) + '. Work done before that update is included only in the current scores above (streaks, mastery and quiz best).');
+  } else if (data.preexistingWork && !ev.length) {
+    lines.push('There is no detailed activity log yet. This device was used before the progress log was added, or no work has been recorded since. Current streaks, mastery and quiz scores are listed above.');
+  } else if (!ev.length) {
+    lines.push('No detailed activity has been recorded yet.');
+  }
+  if (ev.length) {
+    const first = ev[0].t, last = ev[ev.length - 1].t;
+    lines.push('Date range: ' + fmtDay(first) + ' – ' + fmtDay(last));
+    const prac = ev.filter(e => e.type === 'practice');
+    const quizzes = ev.filter(e => e.type === 'quiz');
+    const views = ev.filter(e => e.type === 'view');
+    const totalSec = prac.reduce((n, e) => n + (e.seconds || 0), 0) + quizzes.reduce((n, e) => n + (e.seconds || 0), 0);
+    lines.push('Time on practice and quizzes: ' + fmtDuration(totalSec));
+    lines.push('  (' + prac.length + ' practice question' + (prac.length === 1 ? '' : 's') + ', ' + quizzes.length + ' quiz' + (quizzes.length === 1 ? '' : 'zes') + ', ' + views.length + ' animation/example view' + (views.length === 1 ? '' : 's') + ')');
+    lines.push('');
+    lines.push('Per lesson (from the log)');
+    LESSONS.forEach(L => {
+      const p = prac.filter(e => +e.lesson === L.id);
+      const h = p.filter(e => e.hint).length;
+      const ok = p.filter(e => e.correct).length;
+      const masteredAt = ev.filter(e => e.type === 'mastery' && +e.lesson === L.id).pop();
+      const v = views.filter(e => +e.lesson === L.id).length;
+      if (!p.length && !masteredAt && !v) {
+        lines.push('  ' + L.id + '. ' + L.title + ' — no logged activity');
+        return;
+      }
+      const bits = [];
+      if (p.length) bits.push('Practice: ' + p.length + ' attempt' + (p.length === 1 ? '' : 's') + ', ' + ok + ' correct (' + Math.round(ok / p.length * 100) + '%), ' + h + ' hint' + (h === 1 ? '' : 's') + ' used');
+      bits.push('Mastered: ' + (snap.lessons[String(L.id)].mastered ? 'yes' : 'no') + (masteredAt ? ' (on ' + fmtDay(masteredAt.t) + ')' : ''));
+      if (v) bits.push(v + ' animation/example view' + (v === 1 ? '' : 's'));
+      lines.push('  ' + L.id + '. ' + L.title);
+      bits.forEach(b => lines.push('     ' + b));
+    });
+    if (quizzes.length) {
+      lines.push('');
+      lines.push('Quiz attempts');
+      quizzes.forEach(e => {
+        lines.push('  • ' + fmtWhen(e.t) + ' — ' + e.score + '/' + (e.total || 15) + (e.seconds ? ' in ' + fmtDuration(e.seconds) : ''));
+      });
+    }
+    const mistakes = ev.filter(e => (e.type === 'practice' && e.correct === false) || (e.type === 'quiz' && e.questions && e.questions.some(q => !q.correct))).slice(-10);
+    /* flatten recent individual mistakes, most recent last then take last 10 */
+    const miss = [];
+    ev.forEach(e => {
+      if (e.type === 'practice' && e.correct === false) miss.push({ t: e.t, lesson: e.lesson, question: e.question, answer: e.answer, correctAnswer: e.correctAnswer, via: 'practice' });
+      if (e.type === 'quiz' && e.questions) e.questions.forEach(q => { if (!q.correct) miss.push({ t: e.t, lesson: q.lesson, question: q.question, answer: q.answer, correctAnswer: q.correctAnswer, via: 'quiz' }); });
+    });
+    const recent = miss.slice(-10);
+    if (recent.length) {
+      lines.push('');
+      lines.push('Recent mistakes (last ' + recent.length + ')');
+      recent.forEach(m => {
+        lines.push('  • ' + fmtDay(m.t) + ', Lesson ' + m.lesson + ' (' + m.via + '): ' + (m.question || ''));
+        lines.push('    Answered ' + (m.answer || '(no answer)') + ' · Correct ' + (m.correctAnswer || ''));
+      });
+    }
+  }
+  if (typeof diagnosticSummaryLines === 'function') {
+    diagnosticSummaryLines(data).forEach(l => lines.push(l));
+  }
+  lines.push('');
+  lines.push('This summary was made on Pavitro\'s device. A JSON file with the full log can be sent alongside it.');
+  return lines.join('\n');
+}
+
+function showToast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.className = 'show';
+  clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.className = ''; }, 5200);
+}
+function downloadJson(text, filename) {
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2500);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e2) { return false; }
+  }
+}
+
+async function sendProgressToDad() {
+  const exp = buildExport();
+  window.__lastExport = exp;
+  const shareData = { title: "Pavitro's Unit 2 maths progress", text: exp.summary };
+  let file = null;
+  try { file = new File([exp.jsonText], exp.filename, { type: 'application/json' }); } catch (e) { file = null; }
+  const can = typeof navigator.canShare === 'function';
+  const hasShare = typeof navigator.share === 'function';
+  if (hasShare && file && can) {
+    const withFile = { title: shareData.title, text: shareData.text, files: [file] };
+    try {
+      if (navigator.canShare(withFile)) { await navigator.share(withFile); showToast('Progress sent — you can pick Messages or WhatsApp.'); return 'shared-file'; }
+    } catch (e) { if (e && e.name === 'AbortError') return 'abort'; }
+  }
+  if (hasShare) {
+    try { await navigator.share(shareData); showToast('Progress summary ready to send.'); return 'shared-text'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'abort'; }
+  }
+  downloadJson(exp.jsonText, exp.filename);
+  const copied = await copyText(exp.summary);
+  showToast(copied
+    ? 'Summary copied to the clipboard, and a JSON file was downloaded to send to Dad.'
+    : 'A JSON file was downloaded. The summary is ready if you copy it from the page.');
+  return copied ? 'fallback-copy-download' : 'fallback-download';
+}
+
+function wireSendButton(el) {
+  if (!el) return;
+  el.addEventListener('click', e => { e.preventDefault(); sendProgressToDad(); });
+}
+
+function openResetDialog() {
+  let bg = $('#reset-modal');
+  if (bg) bg.remove();
+  bg = document.createElement('div');
+  bg.id = 'reset-modal';
+  bg.className = 'modal-bg';
+  bg.setAttribute('role', 'dialog');
+  bg.setAttribute('aria-labelledby', 'reset-title');
+  bg.innerHTML = `<div class="card"><h3 id="reset-title">Reset all progress?</h3>
+    <p>This will erase streaks, mastery, quiz scores <b>and</b> the detailed activity log on this device. It cannot be undone.</p>
+    <p>You can send your progress to Dad first, so he still has a copy.</p>
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" id="reset-export">📤 Send my progress to Dad first</button>
+      <button class="btn sec" id="reset-yes">Reset everything</button>
+      <button class="linkbtn" id="reset-cancel">Cancel</button>
+    </div>
+    <p class="muted" id="reset-note" style="margin-top:10px"></p>
+  </div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); };
+  $('#reset-cancel', bg).onclick = close;
+  bg.addEventListener('click', e => { if (e.target === bg) close(); });
+  $('#reset-export', bg).onclick = async () => {
+    const r = await sendProgressToDad();
+    const n = $('#reset-note', bg);
+    if (r === 'abort') n.textContent = 'Share was cancelled. You can try again, reset, or cancel.';
+    else n.textContent = 'Your progress has been prepared for Dad. You can still reset everything, or cancel to keep it.';
+  };
+  $('#reset-yes', bg).onclick = () => {
+    saveState({ lessons: {}, quiz: { best: null, attempts: 0 } });
+    clearLog();
+    close();
+    showToast('Progress has been reset on this device.');
+    renderHome(); setNavPill();
+  };
+}
+
+if (window.U2) Object.assign(window.U2, { LOG_KEY, SCHEMA_VERSION, UNIT_ID, UNIT_TITLE, loadLog, saveLog, clearLog, logEvent, logView, buildExport, buildSummary, sendProgressToDad, snapshotState, plainText, MAX_EVENTS, touchSession, IDLE_GAP_MS, NEW_SESSION_MS });
+document.addEventListener('DOMContentLoaded', initSessionTracking);
+
+'use strict';
+/* ===== diagnostic metadata: skills, error types, generator tags (generic for future units) ===== */
+
+const SKILL_CATALOG = {
+  'add-decimals': { kind: 'skill', title: 'Adding decimals', description: 'Add decimal numbers, lining up place value and carrying when needed.', lesson: 1 },
+  'add-decimals-word': { kind: 'skill', title: 'Adding decimals in word problems', description: 'Choose addition and add amounts of money or measures given as decimals.', lesson: 1 },
+  'add-decimals-mc': { kind: 'skill', title: 'Choosing a correct decimal sum', description: 'Pick the right total, noticing tempting answers from unaligned place values.', lesson: 1 },
+  'subtract-decimals': { kind: 'skill', title: 'Subtracting decimals', description: 'Subtract decimal numbers, lining up place value and borrowing when needed.', lesson: 1 },
+  'subtract-decimals-word': { kind: 'skill', title: 'Subtracting decimals in word problems', description: 'Find change, leftover lengths or time differences with decimals.', lesson: 1 },
+  'multiply-decimals': { kind: 'skill', title: 'Multiplying decimals', description: 'Multiply by ignoring the points, then placing the point by counting decimal places.', lesson: 2 },
+  'multiply-decimals-word': { kind: 'skill', title: 'Multiplying decimals in word problems', description: 'Use decimal multiplication for cost, area or repeated measures.', lesson: 2 },
+  'multiply-decimals-place-count': { kind: 'skill', title: 'Placing the point from a known product', description: 'Use a whole-number product and count decimal places to place the point.', lesson: 2 },
+  'multiply-decimals-estimate': { kind: 'skill', title: 'Estimating a decimal product', description: 'Round and estimate to decide where the decimal point belongs.', lesson: 2 },
+  'multiply-decimals-area': { kind: 'skill', title: 'Area model for decimal products', description: 'Split decimals into whole and tenths parts and add the partial products.', lesson: 2 },
+  'divide-wholes': { kind: 'skill', title: 'Long division of whole numbers', description: 'Divide multi-digit whole numbers using divide, multiply, subtract, bring down.', lesson: 3 },
+  'divide-wholes-remainder': { kind: 'skill', title: 'Division with remainders', description: 'Find a whole-number quotient and the remainder.', lesson: 3 },
+  'divide-wholes-word': { kind: 'skill', title: 'Whole-number division word problems', description: 'Share or group whole amounts, including leftovers.', lesson: 3 },
+  'divide-wholes-check': { kind: 'skill', title: 'Checking a division', description: 'Use multiplication (and a remainder) to check a division.', lesson: 3 },
+  'divide-decimal-by-whole': { kind: 'skill', title: 'Dividing a decimal by a whole number', description: 'Long division keeping the decimal point lined up in the quotient.', lesson: 4 },
+  'divide-whole-giving-decimal': { kind: 'skill', title: 'Dividing wholes to get a decimal', description: 'Add a decimal point and zeros so a whole-number division can finish as a decimal.', lesson: 4 },
+  'divide-decimal-by-decimal': { kind: 'skill', title: 'Dividing by a decimal', description: 'Shift both decimal points to make the divisor a whole number, then divide.', lesson: 4 },
+  'divide-decimal-shift-equivalent': { kind: 'skill', title: 'Equivalent divisions by shifting points', description: 'Recognise that multiplying both numbers by 10, 100… does not change the answer.', lesson: 4 },
+  'divide-decimals-word': { kind: 'skill', title: 'Decimal division word problems', description: 'Share money or cut a length using decimal division.', lesson: 4 },
+  'divide-fractions': { kind: 'skill', title: 'Dividing a fraction by a fraction', description: 'Work out how many groups fit, or use keep–change–flip and simplify.', lesson: 5 },
+  'divide-whole-by-fraction': { kind: 'skill', title: 'Dividing a whole number by a fraction', description: 'How many unit or non-unit fractions fit into a whole number.', lesson: 5 },
+  'divide-fraction-by-whole': { kind: 'skill', title: 'Dividing a fraction by a whole number', description: 'Share a fraction equally between a whole number of groups.', lesson: 5 },
+  'reciprocal': { kind: 'skill', title: 'Reciprocals', description: 'Flip a fraction or whole number to get its reciprocal.', lesson: 5 },
+  'divide-fractions-equivalent-multiply': { kind: 'skill', title: 'Division as multiplying by a reciprocal', description: 'Match a fraction division to the equivalent multiplication.', lesson: 5 },
+  'divide-fractions-visual': { kind: 'skill', title: 'Fraction bars: how many groups', description: 'Use a cut-up bar to count how many of one fraction fit into another.', lesson: 5 },
+  'divide-mixed-numbers': { kind: 'skill', title: 'Dividing mixed numbers', description: 'Convert mixed numbers to improper fractions, then keep–change–flip.', lesson: 6 },
+  'convert-mixed-improper': { kind: 'skill', title: 'Mixed numbers and improper fractions', description: 'Convert between mixed numbers and improper fractions.', lesson: 6 },
+  'divide-fractions-word': { kind: 'skill', title: 'Fraction division word problems', description: 'Decide what to divide by what, then divide fractions or mixed numbers.', lesson: 6 },
+  'carry-across-decimal-point': { kind: 'subskill', title: 'Carry across the decimal point', description: 'A carry from the tenths column into the ones (or the other way when adding fractional parts makes a whole).', parentSkills: ['add-decimals', 'add-decimals-word', 'add-decimals-mc'] },
+  'borrow-across-decimal-point': { kind: 'subskill', title: 'Borrow across the decimal point', description: 'Borrow from the ones (or a higher place) because the fractional part is too small to subtract.', parentSkills: ['subtract-decimals', 'subtract-decimals-word'] },
+  'unequal-decimal-places': { kind: 'subskill', title: 'Unequal decimal places', description: 'The two numbers have a different number of digits after the point, so zeros may be needed to line them up.', parentSkills: ['add-decimals', 'subtract-decimals', 'add-decimals-word', 'subtract-decimals-word', 'add-decimals-mc'] },
+  'money-context': { kind: 'subskill', title: 'Money (£ and pence)', description: 'The amounts are money, with two decimal places for pence.', parentSkills: ['add-decimals-word', 'subtract-decimals-word', 'multiply-decimals-word', 'divide-decimals-word'] },
+  'measurement-context': { kind: 'subskill', title: 'Measures (length, mass, time)', description: 'The amounts are measurements such as km, m, kg or seconds.', parentSkills: ['add-decimals-word', 'subtract-decimals-word', 'multiply-decimals-word', 'divide-decimals-word'] },
+  'decimal-place-count': { kind: 'subskill', title: 'Counting decimal places in a product', description: 'The number of decimal places in the product is the sum of the places in the factors.', parentSkills: ['multiply-decimals', 'multiply-decimals-place-count', 'multiply-decimals-word'] },
+  'tenths-times-tenths': { kind: 'subskill', title: 'Tenths × tenths', description: 'Multiplying tenths by tenths gives hundredths (two decimal places).', parentSkills: ['multiply-decimals', 'multiply-decimals-area'] },
+  'estimate-point-placement': { kind: 'subskill', title: 'Estimate to place the point', description: 'Round the factors and use the estimate to check the point in the product.', parentSkills: ['multiply-decimals-estimate', 'multiply-decimals'] },
+  'area-model': { kind: 'subskill', title: 'Partial products in an area model', description: 'Split each factor and add the four smaller rectangle areas.', parentSkills: ['multiply-decimals-area'] },
+  'remainder': { kind: 'subskill', title: 'Remainder', description: 'Something is left over that is smaller than the divisor.', parentSkills: ['divide-wholes-remainder', 'divide-wholes-word'] },
+  'zero-in-quotient': { kind: 'subskill', title: 'Zero in the quotient', description: 'A zero is needed in the answer because the divisor does not fit in that place.', parentSkills: ['divide-wholes', 'divide-wholes-word', 'divide-decimal-by-whole'] },
+  'multi-digit-divisor': { kind: 'subskill', title: 'Multi-digit divisor', description: 'The divisor has two or more digits.', parentSkills: ['divide-wholes', 'divide-wholes-remainder', 'divide-wholes-word'] },
+  'exact-division': { kind: 'subskill', title: 'Exact division', description: 'The division comes out exactly, with no remainder.', parentSkills: ['divide-wholes', 'divide-wholes-word'] },
+  'divide-by-decimal-shift': { kind: 'subskill', title: 'Shifting points to divide by a decimal', description: 'Multiply both numbers by 10, 100… so the divisor becomes a whole number.', parentSkills: ['divide-decimal-by-decimal', 'divide-decimal-shift-equivalent', 'divide-decimals-word'] },
+  'adding-zeros-to-dividend': { kind: 'subskill', title: 'Adding zeros after the point', description: 'Write extra zeros (7 = 7.00) so the division can continue.', parentSkills: ['divide-whole-giving-decimal', 'divide-decimal-by-whole'] },
+  'decimal-point-in-quotient': { kind: 'subskill', title: 'Decimal point in the quotient', description: 'Place the point in the answer straight above the point in the dividend.', parentSkills: ['divide-decimal-by-whole', 'divide-whole-giving-decimal'] },
+  'keep-change-flip': { kind: 'subskill', title: 'Keep–change–flip', description: 'Keep the first fraction, change ÷ to ×, flip the second fraction (multiply by its reciprocal).', parentSkills: ['divide-fractions', 'divide-whole-by-fraction', 'divide-fraction-by-whole', 'divide-mixed-numbers', 'divide-fractions-word'] },
+  'reciprocal-of-a-number': { kind: 'subskill', title: 'Finding a reciprocal', description: 'Flip a fraction, or write a whole number over 1 and flip it.', parentSkills: ['reciprocal', 'keep-change-flip'] },
+  'mixed-to-improper': { kind: 'subskill', title: 'Mixed number to improper fraction', description: 'Rewrite a mixed number as an improper fraction before dividing.', parentSkills: ['divide-mixed-numbers', 'convert-mixed-improper', 'divide-fractions-word'] },
+  'improper-to-mixed': { kind: 'subskill', title: 'Improper fraction to mixed number', description: 'Rewrite an improper fraction as a mixed number.', parentSkills: ['convert-mixed-improper'] },
+  'simplify': { kind: 'subskill', title: 'Simplifying a fraction', description: 'Divide the numerator and denominator by a common factor.', parentSkills: ['divide-fractions', 'divide-mixed-numbers', 'divide-fractions-word'] },
+  'how-many-groups': { kind: 'subskill', title: 'How many groups fit', description: 'Division as counting how many of a given size fit into an amount.', parentSkills: ['divide-fractions', 'divide-whole-by-fraction', 'divide-fractions-visual', 'divide-fractions-word'] },
+  'sharing-a-fraction': { kind: 'subskill', title: 'Sharing a fraction', description: 'Division as sharing a fractional amount between a whole number of people or parts.', parentSkills: ['divide-fraction-by-whole'] },
+  'unit-fraction-divisor': { kind: 'subskill', title: 'Dividing by a unit fraction', description: 'The divisor is 1/n, which is the same as multiplying by n.', parentSkills: ['divide-whole-by-fraction', 'divide-fractions'] }
+};
+
+const MISCONCEPTION_CATALOG = {
+  'misaligned-decimal-places': { title: 'Misaligned decimal places', description: 'The digits were combined as if the decimal points had not been lined up (for example adding 12.45 and 3.7 as 1245 + 37).' },
+  'wrong-decimal-place-count': { title: 'Wrong number of decimal places', description: 'The digits of a product (or quotient) are right, but the decimal point was put in the wrong place.' },
+  'forgot-to-flip': { title: 'Forgot to flip', description: 'Multiplied the two fractions as they were, without taking the reciprocal of the second one.' },
+  'flipped-the-wrong-fraction': { title: 'Flipped the wrong fraction', description: 'Took the reciprocal of the first fraction (or of both) instead of only the second.' },
+  'multiplied-instead-of-divided': { title: 'Multiplied instead of divided', description: 'The two numbers were multiplied when the question asked for a division.' },
+  'divided-instead-of-multiplied': { title: 'Divided instead of multiplied', description: 'The two numbers were divided when the question asked for a product.' },
+  'added-instead-of-multiplied': { title: 'Added instead of multiplied', description: 'The two numbers were added when the question asked for a product.' },
+  'added-instead-of-divided': { title: 'Added instead of divided', description: 'The two numbers were added when the question asked for a division.' },
+  'remainder-ignored': { title: 'Remainder ignored', description: 'The quotient is right (or nearly right) but the remainder was left out, set to 0, or not completed.' },
+  'arithmetic-slip': { title: 'Arithmetic slip', description: 'The method looks close, but a small adding, subtracting or times-table error was made.' },
+  'unsimplified-but-correct': { title: 'Unsimplified but correct', description: 'The value is right, but the fraction was not written in simplest form (still accepted).' },
+  'off-by-a-power-of-ten': { title: 'Off by a power of ten', description: 'The answer is 10, 100 or 1000 times too big or too small (a place-value shift).' },
+  'sign-or-format': { title: 'Sign or format issue', description: 'The value may be hard to read, or it was not in the form asked for (for example a decimal when an improper fraction was required).' },
+  'blank': { title: 'Blank', description: 'No answer was entered.' },
+  'unclassified': { title: 'Unclassified', description: 'The answer was wrong, but it did not match a known error pattern.' }
+};
+
+function paramsFromExpr(expr) {
+  if (!expr) return {};
+  const m = String(expr).match(/^(.+?) ([+\-×÷]) (.+)$/);
+  if (!m) return { expr: String(expr) };
+  return { a: m[1], op: m[2], b: m[3] };
+}
+function fracQdec(s) {
+  const q = decToQ(String(s));
+  const w = q.n >= 0 ? Math.floor(q.n / q.d) : Math.ceil(q.n / q.d);
+  return Q(q.n - w * q.d, q.d);
+}
+function carryAcross(a, b) {
+  try { const s = qadd(fracQdec(a), fracQdec(b)); return s.n >= s.d; } catch (e) { return false; }
+}
+function borrowAcross(a, b) {
+  try { const A = fracQdec(a), B = fracQdec(b); return A.n * B.d < B.n * A.d; } catch (e) { return false; }
+}
+function looksDec(s) { return typeof s === 'string' && /^\d+(\.\d+)?$/.test(s); }
+function unique(arr) { return [...new Set((arr || []).filter(Boolean))]; }
+function parseAnyQ(s) { const i = parseInfo(s); return i ? i.q : null; }
+function zeroInQuotient(qstr) {
+  if (qstr == null) return false;
+  const s = String(qstr).replace(/^-/, '').replace(/^0+(?=\d)/, '');
+  return s.includes('0');
+}
+function needsSimplify(q) { return q && q.answer && q.answer.d > 1 && gcd(q.answer.n, q.answer.d) === 1 && q.answer.n !== 0; }
+/* leftover common factor in an unreduced displayed target is already reduced in q.answer; subskill 'simplify' if the unreduced product had a common factor */
+function productNeedsSimplify(a, b) {
+  const A = parseAnyQ(a), B = parseAnyQ(b); if (!A || !B || !B.n) return false;
+  const flipped = qmul(A, qrecip(B));
+  /* detect if unreduced an*bd / ad*bn had gcd>1 */
+  const oa = parseOperand(a), ob = parseOperand(b);
+  if (oa && ob) {
+    const pn = oa.imp[0] * ob.imp[1], pd = oa.imp[1] * ob.imp[0];
+    return gcd(pn, pd) > 1 && flipped.d !== 1;
+  }
+  return flipped.d > 1 && (flipped.n > 1);
+}
+
+function divTags(p, q) {
+  const t = [];
+  if (!p || p.b == null) return t;
+  if (String(p.b).indexOf('.') >= 0 && !/^[\d.]+$/.test(p.b) === false && parseFloat(p.b) % 1 !== 0) t.push('divide-by-decimal-shift');
+  if (looksDec(String(p.b)) && dpOf(String(p.b)) > 0) t.push('divide-by-decimal-shift');
+  if (looksDec(String(p.a)) && dpOf(String(p.a)) > 0 && looksDec(String(p.b)) && dpOf(String(p.b)) === 0) t.push('decimal-point-in-quotient');
+  if (looksDec(String(p.a)) && dpOf(String(p.a)) === 0 && looksDec(String(p.b)) && +p.b !== 0) t.push('adding-zeros-to-dividend');
+  if (q && q.kind === 'qr') t.push('remainder');
+  if (q && q.qr && q.qr[1] === 0) t.push('exact-division');
+  if (q && q.kind !== 'qr' && q.answer && q.answer.d === 1 && p.op === '÷') t.push('exact-division');
+  if (looksDec(String(p.b)) && String(p.b).indexOf('.') < 0 && +p.b >= 10) t.push('multi-digit-divisor');
+  const quot = q && (q.kind === 'qr' ? String(q.qr[0]) : (q.ans && String(q.ans).replace(/[£a-z\s]/gi, '').split('/')[0]));
+  if (q && q.answer && q.answer.d === 1 && zeroInQuotient(q.answer.n)) t.push('zero-in-quotient');
+  else if (quot && zeroInQuotient(quot) && q.kind === 'qr') t.push('zero-in-quotient');
+  return t;
+}
+function fracTags(p, q) {
+  const t = ['keep-change-flip'];
+  if (!p) return t;
+  const A = parseOperand(p.a || ''), B = parseOperand(p.b || '');
+  if (B && B.kind === 'frac' && B.n === 1) t.push('unit-fraction-divisor');
+  if (B && B.kind === 'whole') t.push('sharing-a-fraction');
+  if (B && B.kind !== 'whole') t.push('how-many-groups');
+  if ((A && A.kind === 'mixed') || (B && B.kind === 'mixed')) t.push('mixed-to-improper');
+  if (p.a && p.b && p.op === '÷' && productNeedsSimplify(p.a, p.b)) t.push('simplify');
+  return t;
+}
+
+const GEN_SKILLS = {
+  gAdd: 'add-decimals', gSub: 'subtract-decimals', gWordAdd: 'add-decimals-word', gWordSub: 'subtract-decimals-word', gMcAdd: 'add-decimals-mc',
+  gMul: 'multiply-decimals', gMulWord: 'multiply-decimals-word', gMulCount: 'multiply-decimals-place-count', gMcEstimate: 'multiply-decimals-estimate', gPartial: 'multiply-decimals-area',
+  gDivExact: 'divide-wholes', gDivRem: 'divide-wholes-remainder', gDivWord: 'divide-wholes-word', gMcCheck: 'divide-wholes-check',
+  gDecByWhole: 'divide-decimal-by-whole', gWholeDec: 'divide-whole-giving-decimal', gDecByDec: 'divide-decimal-by-decimal', gMcShift: 'divide-decimal-shift-equivalent', gDecWord: 'divide-decimals-word',
+  gFracDiv: 'divide-fractions', gWholeByFrac: 'divide-whole-by-fraction', gFracByWhole: 'divide-fraction-by-whole', gRecip: 'reciprocal', gFracMC: 'divide-fractions-equivalent-multiply', gPicGroups: 'divide-fractions-visual',
+  gMixedDiv: 'divide-mixed-numbers', gConvert: 'convert-mixed-improper', gFracWord: 'divide-fractions-word'
+};
+
+function applySkillMeta(q, generatorName) {
+  const name = generatorName || q.generator;
+  q.generator = name;
+  q.skill = q.skill || GEN_SKILLS[name] || name;
+  const p = q.params && q.params.a != null ? q.params : paramsFromExpr(q.expr);
+  if (q.unit === '£') p.context = p.context || 'money';
+  if (q.unit && q.unit !== '£') p.context = p.context || 'measurement';
+  if (!q.params || q.params.a == null) q.params = Object.assign({}, p, q.params || {});
+  let tags = q.subskills ? q.subskills.slice() : [];
+  const sk = q.skill;
+  if (sk && sk.indexOf('add-decimal') === 0 || sk === 'add-decimals' || sk === 'add-decimals-word' || sk === 'add-decimals-mc') tags = tags.concat((() => { const t = []; if (p.a && p.b) { if (looksDec(p.a) && looksDec(p.b)) { if (dpOf(p.a) !== dpOf(p.b)) t.push('unequal-decimal-places'); if (carryAcross(p.a, p.b)) t.push('carry-across-decimal-point'); } } return t; })());
+  if (sk && sk.indexOf('subtract-decimal') === 0) tags = tags.concat((() => { const t = []; if (p.a && p.b && looksDec(p.a) && looksDec(p.b)) { if (dpOf(p.a) !== dpOf(p.b)) t.push('unequal-decimal-places'); if (borrowAcross(p.a, p.b)) t.push('borrow-across-decimal-point'); } return t; })());
+  if (p.context === 'money' || q.unit === '£') tags.push('money-context');
+  if (p.context === 'measurement' || (q.unit && q.unit !== '£')) tags.push('measurement-context');
+  if (sk && sk.indexOf('multiply-decimal') === 0) {
+    tags.push('decimal-place-count');
+    if (p.a && p.b && looksDec(p.a) && looksDec(p.b) && dpOf(p.a) > 0 && dpOf(p.b) > 0) tags.push('tenths-times-tenths');
+    if (name === 'gMcEstimate' || name === 'gMul') tags.push('estimate-point-placement');
+    if (name === 'gPartial') tags.push('area-model');
+  }
+  if (sk && sk.indexOf('divide-whole') === 0) tags = tags.concat(divTags(p, q));
+  if (sk && (sk.indexOf('divide-decimal') === 0 || sk === 'divide-whole-giving-decimal' || sk === 'divide-decimals-word')) tags = tags.concat(divTags(p, q));
+  if (name === 'gWholeDec') tags.push('adding-zeros-to-dividend', 'decimal-point-in-quotient');
+  if (name === 'gDecByWhole') tags.push('decimal-point-in-quotient');
+  if (name === 'gDecByDec' || name === 'gMcShift') tags.push('divide-by-decimal-shift');
+  if (name === 'gRecip') tags.push('reciprocal-of-a-number');
+  if (name === 'gConvert') tags.push(q.form === 'improper' ? 'mixed-to-improper' : 'improper-to-mixed');
+  if (sk && (sk.indexOf('divide-frac') === 0 || sk === 'divide-whole-by-fraction' || sk === 'divide-fraction-by-whole' || sk === 'divide-mixed-numbers')) tags = tags.concat(fracTags(p, q));
+  if (name === 'gFracMC') tags.push('keep-change-flip', 'reciprocal-of-a-number');
+  if (name === 'gPicGroups') tags.push('how-many-groups');
+  q.subskills = unique(tags);
+  return q;
+}
+
+function classifyError(q, raw, check) {
+  const empty = raw == null || (typeof raw === 'string' && !raw.trim()) || (Array.isArray(raw) && raw.every(x => !String(x).trim())) || (q.kind === 'mc' && (raw == null));
+  if (!check) check = (q && raw !== undefined) ? checkAnswer(q, raw) : { status: 'wrong' };
+  if (check.status === 'empty' || (empty && check.status !== 'ok')) return 'blank';
+  if (check.status === 'invalid') return 'sign-or-format';
+  if (check.status === 'ok') {
+    if (check.note && /simplif/i.test(check.note)) return 'unsimplified-but-correct';
+    return null;
+  }
+  if (q.form && check.note) return 'sign-or-format';
+  const p = (q.params && q.params.a != null) ? q.params : paramsFromExpr(q.expr || '');
+  const info = typeof raw === 'string' ? parseInfo(raw) : null;
+  const got = info && info.q;
+  const want = q.answer;
+
+  if (q.kind === 'qr' && Array.isArray(raw)) {
+    const a = parseInt(String(raw[0]).replace(/,/g, ''), 10), b = parseInt(String(raw[1]).replace(/,/g, ''), 10);
+    if (a === q.qr[0] && b !== q.qr[1]) return 'remainder-ignored';
+  }
+
+  const isFracLike = s => /\//.test(String(s)) || /^\d+ \d+/.test(String(s));
+  if (got && p && p.a != null && p.b != null && p.op) {
+    const A = parseAnyQ(p.a), B = parseAnyQ(p.b);
+    if (A && B && B.n !== 0) {
+      if (p.op === '÷' && qeq(got, qmul(A, B))) return (isFracLike(p.a) || isFracLike(p.b)) ? 'forgot-to-flip' : 'multiplied-instead-of-divided';
+      if (p.op === '×' && qeq(got, qdiv(A, B))) return 'divided-instead-of-multiplied';
+      if (p.op === '×' && qeq(got, qadd(A, B))) return 'added-instead-of-multiplied';
+      if (p.op === '÷' && qeq(got, qadd(A, B))) return 'added-instead-of-divided';
+      if (p.op === '÷') {
+        if (qeq(got, qmul(qrecip(A), B))) return 'flipped-the-wrong-fraction';
+        if (qeq(got, qmul(qrecip(A), qrecip(B)))) return 'flipped-the-wrong-fraction';
+      }
+    }
+  }
+
+  if (got && p && (p.op === '+' || p.op === '-') && looksDec(p.a) && looksDec(p.b)) {
+    const ia = parseInt(p.a.replace('.', ''), 10), ib = parseInt(p.b.replace('.', ''), 10);
+    const s = p.op === '+' ? ia + ib : ia - ib;
+    const dps = unique([0, dpOf(p.a), dpOf(p.b), dpOf(p.a) + dpOf(p.b), Math.max(dpOf(p.a), dpOf(p.b))]);
+    for (const dp of dps) {
+      if (s >= 0 && qeq(got, Q(s, pow10(dp)))) return 'misaligned-decimal-places';
+    }
+    const aQ = decToQ(p.a);
+    const cands = [qadd(aQ, Q(parseInt(p.b, 10) || 0, 1)), qadd(aQ, Q(ib, 1)), qadd(aQ, Q(ib, pow10(dpOf(p.a))))];
+    if (p.op === '-') cands.length = 0;
+    for (const c of cands) if (qeq(got, c)) return 'misaligned-decimal-places';
+  }
+
+  if (got && p && p.op === '×' && looksDec(String(p.a)) && looksDec(String(p.b))) {
+    try {
+      const pa = decParts(String(p.a)), pb = decParts(String(p.b)), P = pa.N * pb.N, right = pa.dp + pb.dp;
+      for (let dp = 0; dp <= right + 4; dp++) if (dp !== right && qeq(got, Q(P, pow10(dp)))) return 'wrong-decimal-place-count';
+    } catch (e) { }
+  }
+
+  if (got && want) {
+    for (const k of [-3, -2, -1, 1, 2, 3]) {
+      const fac = k > 0 ? Q(pow10(k), 1) : Q(1, pow10(-k));
+      if (qeq(got, qmul(want, fac))) return 'off-by-a-power-of-ten';
+    }
+  }
+  if (got && want) {
+    const d = qsub(got, want); const absn = Math.abs(d.n);
+    for (const den of [1, 10, 100, 1000, 10000, want.d, got.d]) {
+      if (absn * den === d.d || absn * den === 2 * d.d) return 'arithmetic-slip';
+    }
+  }
+  return 'unclassified';
+}
+
+function rawAnswerOf(q, v) {
+  if (q.kind === 'mc') return v == null ? '' : String(v);
+  if (q.kind === 'qr') return Array.isArray(v) ? v.map(x => String(x)).join(' r ') : String(v == null ? '' : v);
+  return v == null ? '' : String(v);
+}
+function watchedBefore(lessonId) {
+  const log = loadLog();
+  const views = (log.events || []).filter(e => e.type === 'view' && +e.lesson === +lessonId);
+  return { animation: views.some(v => v.kind === 'animation'), example: views.some(v => v.kind === 'example') };
+}
+
+function collectAttempts(events) {
+  const out = [];
+  (events || []).forEach(e => {
+    if (e.type === 'practice') out.push(e);
+    if (e.type === 'quiz' && e.questions) e.questions.forEach(q => out.push(Object.assign({ via: 'quiz' }, q)));
+  });
+  return out;
+}
+function weakestSubskills(events, n) {
+  const items = collectAttempts(events);
+  const map = {};
+  items.forEach(it => (it.subskills || []).forEach(tag => {
+    const m = map[tag] || (map[tag] = { tag, n: 0, ok: 0 });
+    m.n++; if (it.correct) m.ok++;
+  }));
+  return Object.values(map).filter(m => m.n >= 2).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || (b.n - a.n) || a.tag.localeCompare(b.tag)).slice(0, n || 3);
+}
+function commonErrors(events, n) {
+  const items = collectAttempts(events);
+  const map = {};
+  items.forEach(it => {
+    const t = it.errorType;
+    if (!t || t === 'unsimplified-but-correct') return;
+    map[t] = (map[t] || 0) + 1;
+  });
+  return Object.keys(map).map(k => ({ type: k, n: map[k] })).sort((a, b) => b.n - a.n || a.type.localeCompare(b.type)).slice(0, n || 3);
+}
+function diagnosticSummaryLines(data) {
+  const ev = data.events || [];
+  const lines = [];
+  const sessions = data.sessions || [];
+  if (sessions.length) {
+    const active = sessions.reduce((n, s) => n + (s.activeSeconds || 0), 0);
+    lines.push('Active time across ' + sessions.length + ' session' + (sessions.length === 1 ? '' : 's') + ': ' + fmtDuration(active) + ' (idle time is not counted).');
+  }
+  const weak = weakestSubskills(ev, 3);
+  lines.push('');
+  lines.push('Weakest sub-skills (from the detailed log)');
+  if (!weak.length) lines.push('  Not enough logged practice yet to rank sub-skills (need at least two attempts on a tag).');
+  else weak.forEach((w, i) => {
+    const title = (SKILL_CATALOG[w.tag] && SKILL_CATALOG[w.tag].title) || w.tag;
+    lines.push('  ' + (i + 1) + '. ' + w.tag + ' — ' + w.ok + ' of ' + w.n + ' correct (' + Math.round(w.ok / w.n * 100) + '%)' + (title && title !== w.tag ? ' (' + title + ')' : ''));
+  });
+  const errs = commonErrors(ev, 3);
+  lines.push('Most common error types');
+  if (!errs.length) lines.push('  No classifiable mistakes in the detailed log yet.');
+  else errs.forEach((e, i) => {
+    const title = (MISCONCEPTION_CATALOG[e.type] && MISCONCEPTION_CATALOG[e.type].title) || e.type;
+    lines.push('  ' + (i + 1) + '. ' + e.type + ' (' + e.n + ' time' + (e.n === 1 ? '' : 's') + ') — ' + title);
+  });
+  return lines;
+}
+
+function wrapGenerators() {
+  const cache = new Map();
+  const wrap = fn => {
+    if (cache.has(fn)) return cache.get(fn);
+    const w = function () { const q = fn(); applySkillMeta(q, fn.name); return q; };
+    try { Object.defineProperty(w, 'name', { value: fn.name }); } catch (e) { }
+    cache.set(fn, w);
+    return w;
+  };
+  if (typeof LESSON_GENS !== 'undefined') Object.keys(LESSON_GENS).forEach(k => { LESSON_GENS[k] = LESSON_GENS[k].map(wrap); });
+  if (typeof QUIZ_PLAN !== 'undefined') for (let i = 0; i < QUIZ_PLAN.length; i++) QUIZ_PLAN[i] = wrap(QUIZ_PLAN[i]);
+}
+wrapGenerators();
+
+if (window.U2) Object.assign(window.U2, { SKILL_CATALOG, MISCONCEPTION_CATALOG, classifyError, applySkillMeta, paramsFromExpr, rawAnswerOf, watchedBefore, weakestSubskills, commonErrors, diagnosticSummaryLines, GEN_SKILLS });
 
 </script>
 </body>
