@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2: Arithmetic with rational numbers | Pavitro's maths</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#21242c;--muted:#626a7a;--blue:#1865f2;--blue-d:#0b4bc4;--green:#0d9f6e;--green-l:#e2f6ee;--red:#d92916;--red-l:#fdeceb;--amber:#f5a300;--amber-l:#fff6df;--purple:#7b3fe4;--line:#dfe3ec;--cell:34px;--radius:16px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+header.top{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header.top .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top a{color:#fff;text-decoration:none;font-weight:700}
+header.top .brand{font-size:1.1rem;flex:1}
+header.top .pill{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-size:.85rem}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:2rem;margin:.2em 0}h2{font-size:1.5rem;margin:1.1em 0 .4em}h3{font-size:1.2rem;margin:.2em 0 .5em}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(20,30,60,.08),0 4px 16px rgba(20,30,60,.05);margin:16px 0}
+.hero{background:linear-gradient(135deg,#1865f2,#7b3fe4);color:#fff;border-radius:22px;padding:26px 28px}
+.hero h1{margin:0 0 6px}.hero p{margin:.3em 0;opacity:.95}
+.bar{height:14px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>i{display:block;height:100%;background:#ffd84d;border-radius:99px;transition:width .6s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.lcard{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:var(--radius);padding:16px 18px;border:2px solid transparent;box-shadow:0 1px 3px rgba(20,30,60,.1);transition:transform .15s,border-color .15s}
+.lcard:hover,.lcard:focus{transform:translateY(-3px);border-color:var(--blue);outline:none}
+.lcard .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-right:8px}
+.lcard.done .n{background:var(--green)}
+.lcard .t{font-weight:800;font-size:1.1rem}.lcard p{margin:.4em 0;color:var(--muted);font-size:.95rem}
+.dots{display:flex;gap:6px;align-items:center;margin-top:6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#dde2ee;display:inline-block;transition:background .3s,transform .3s}
+.dots i.on{background:var(--green);transform:scale(1.1)}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700;background:#e7ecf8;color:#35405c;margin-left:6px}
+.badge.ok{background:var(--green-l);color:#08744f}
+.btn{border:0;border-radius:12px;padding:10px 20px;font-weight:700;background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-d);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--blue-d)}
+.btn.sec{background:#fff;color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.btn.grn{background:var(--green);box-shadow:0 3px 0 #08744f}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:default}
+.linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;padding:0}
+.crumb{margin:6px 0;color:var(--muted);font-size:.9rem}.crumb a{color:var(--blue)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 18px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+ul.ideas{padding-left:1.2em}ul.ideas li{margin:.35em 0}
+.callout{border-left:6px solid var(--amber);background:var(--amber-l);padding:10px 14px;border-radius:10px;margin:12px 0}
+.callout.g{border-color:var(--green);background:var(--green-l)}.callout.b{border-color:var(--blue);background:#e8f0ff}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.1;font-size:.95em}
+.frac .num{border-bottom:2px solid currentColor;padding:0 .2em}.frac .den{padding:0 .2em}
+.mixed{display:inline-flex;align-items:center;gap:.05em}
+.anim{border:2px solid #cfd9f5;border-radius:var(--radius);padding:14px 16px;margin:18px 0;background:#fbfcff}
+.anim h3{margin-top:0}
+.ain{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-size:.95rem}
+.ain label{display:flex;align-items:center;gap:5px}
+.ain input,.ain select{font:inherit;width:6.2em;padding:5px 8px;border:2px solid var(--line);border-radius:8px}
+.ain .err{color:var(--red);font-weight:700;flex-basis:100%}
+.stage{min-height:200px;display:flex;align-items:center;justify-content:center;overflow-x:auto;padding:10px 0}
+.stage>*{max-width:100%}
+.anote{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:3.4em;font-size:1.02rem}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.stepdots{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.stepdots i{width:10px;height:10px;border-radius:50%;background:#d7ddee}.stepdots i.on{background:var(--blue)}.stepdots i.past{background:#8fb1f7}
+.t{transition:all .9s ease}
+.pop{animation:pop .55s ease both}
+@keyframes pop{0%{opacity:0;transform:scale(.4) translateY(-8px)}70%{transform:scale(1.15)}100%{opacity:1;transform:none}}
+.flipin{display:inline-block;animation:flipin .8s ease both}
+@keyframes flipin{0%{transform:rotateX(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.fadein{animation:fadein .6s ease both}@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* column tables */
+table.cc,table.ld{border-collapse:collapse;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.7rem}
+table.cc td,table.ld td{width:var(--cell);min-width:var(--cell);height:calc(var(--cell) + 6px);text-align:center;padding:0;position:relative;font-variant-numeric:tabular-nums}
+table.cc td.g,table.ld td.g{width:28px;min-width:28px;color:var(--muted)}
+table.cc tr.res td{border-top:3px solid var(--ink)}
+table.cc td.hl,table.ld td.hl{background:#fff3c4}
+table.cc td.dim{color:#a9b3c9}
+table.cc td.old{text-decoration:line-through;color:var(--red)}
+table.cc tr.cr td{font-size:1rem;height:26px;color:var(--blue);font-weight:800}
+table.cc tr.cr td.bor{color:var(--red)}
+table.cc td.resd{color:var(--green);font-weight:800}
+table.ld td.q{color:var(--green);font-weight:800}
+table.ld td.dv{color:var(--purple);font-weight:800;padding-right:6px;width:auto;min-width:40px}
+table.ld tr.dd td.top{border-top:3px solid var(--ink)}
+table.ld tr.dd td.brk{border-right:3px solid var(--ink);border-top-left-radius:0}
+table.ld td.ul{border-bottom:3px solid var(--ink)}
+table.ld td.ghost{visibility:hidden}
+table.ld td.wk{color:var(--blue)}
+table.ld td.fin{background:#d8f6e8}
+.pnum{position:relative;height:60px;display:flex;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800}
+.pnum span.d{width:var(--cell);text-align:center}.pnum span.d.dim{color:#b5bdd0}
+.pnum .pdot{position:absolute;top:0;width:12px;text-align:center;color:var(--red);font-size:3rem;line-height:1.05}
+.eq{display:flex;gap:14px;align-items:center;justify-content:center;font-size:1.9rem;flex-wrap:wrap;margin:6px 0}
+.eq .blk{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:12px}
+.eq .tag{font-size:.75rem;font-weight:800;letter-spacing:.06em;margin-top:2px;color:#fff;border-radius:99px;padding:1px 10px}
+.eq .keep{background:#e2f6ee}.eq .keep .tag{background:var(--green)}
+.eq .chg{background:#fff1d6}.eq .chg .tag{background:var(--amber)}
+.eq .flp{background:#f0e6ff}.eq .flp .tag{background:var(--purple)}
+.lines{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:1.6rem}
+.big{font-size:2rem;font-weight:800}
+.ans{color:var(--green);font-weight:800}
+svg text{font-family:inherit}
+.working{background:#f5f8ff;border:2px dashed #b9c8ee;border-radius:12px;padding:10px 14px;margin:10px 0;overflow-x:auto}
+.working .stage{min-height:0}
+.working table.cc,.working table.ld{font-size:1.35rem}
+.reveal li{margin:.4em 0}.reveal li.hidden{display:none}
+/* exercises */
+.qcard{font-size:1.25rem}
+.qcard .prompt{font-size:1.3rem;margin:.2em 0 .8em}
+.qcard input.ans-in{font:inherit;font-size:1.3rem;padding:8px 12px;border:3px solid var(--line);border-radius:12px;width:11em;max-width:100%}
+.qcard input.ans-in:focus{outline:none;border-color:var(--blue)}
+.qcard .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.qcard label.fl{display:flex;gap:6px;align-items:center}
+.choices{display:grid;gap:10px;margin:10px 0}
+.choice{display:flex;align-items:center;gap:10px;border:3px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;cursor:pointer;font-size:1.2rem}
+.choice:hover{border-color:#9db9f7}.choice.sel{border-color:var(--blue);background:#e8f0ff}
+.choice.right{border-color:var(--green);background:var(--green-l)}.choice.wrong{border-color:var(--red);background:var(--red-l)}
+.choice input{width:20px;height:20px}
+.fb{border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600}
+.fb.ok{background:var(--green-l);color:#08573a}.fb.no{background:var(--red-l);color:#9c1a0c}.fb.info{background:#e8f0ff;color:#123c93}
+.streak{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.streak .dots i{width:22px;height:22px}
+.streak .bigdot{font-size:1.1rem}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti span{position:absolute;top:-30px;font-size:28px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.score{font-size:3rem;font-weight:900;color:var(--blue)}
+.rv{border-left:6px solid var(--line);padding:8px 14px;margin:12px 0;background:#fff;border-radius:10px}
+.rv.ok{border-color:var(--green)}.rv.no{border-color:var(--red)}
+.qprog{height:10px;background:#e1e6f3;border-radius:99px;overflow:hidden;margin:6px 0 14px}.qprog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.nav2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+svg.bars{max-width:100%;height:auto}
+footer{max-width:1000px;margin:20px auto;padding:0 16px 40px;color:var(--muted);font-size:.85rem}
+@media (max-width:600px){body{font-size:16px}:root{--cell:28px}table.cc,table.ld{font-size:1.35rem}.hero{padding:18px}h1{font-size:1.6rem}}
+@media (prefers-reduced-motion:reduce){.t{transition:none}.pop,.flipin,.fadein{animation:none}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="#/">🧮 Pavitro's Maths · Unit 2</a><span class="pill" id="pill"></span></div></header>
+<main id="app"><noscript>This page needs JavaScript to run.</noscript></main>
+<footer>Covers Grade 6 Unit 2 "Arithmetic with rational numbers": adding &amp; subtracting decimals, multiplying decimals, long division, dividing decimals, dividing fractions by fractions, and mixed numbers. Works offline; your progress is saved on this device.</footer>
+<script>
+'use strict';
+/* ===== helpers ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[ri(0, a.length - 1)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtInt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const pow10 = k => Math.pow(10, k);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ===== exact rational arithmetic (no floating point is ever compared) ===== */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+const Q = (n, d = 1) => { if (d === 0) throw new Error('zero denominator'); if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const qadd = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d);
+const qsub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+const qmul = (a, b) => Q(a.n * b.n, a.d * b.d);
+const qdiv = (a, b) => Q(a.n * b.d, a.d * b.n);
+const qeq = (a, b) => a.n === b.n && a.d === b.d;
+const qrecip = a => Q(a.d, a.n);
+
+/* ===== decimals as exact strings / scaled integers ===== */
+function fmtScaled(N, dp) { const neg = N < 0; N = Math.abs(N); let s = String(N); if (dp > 0) { while (s.length <= dp) s = '0' + s; s = s.slice(0, -dp) + '.' + s.slice(-dp); } return (neg ? '-' : '') + s; }
+const trimDec = s => s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
+const dpOf = s => s.indexOf('.') >= 0 ? s.split('.')[1].length : 0;
+function decToQ(s) { const [i, f = ''] = s.split('.'); return Q(parseInt(i + f, 10), pow10(f.length)); }
+function qToDec(q) { for (let k = 0; k <= 12; k++) if (pow10(k) % q.d === 0) return trimDec(fmtScaled(q.n * (pow10(k) / q.d), k)); return null; }
+/* decimal string with scaled int + dp  */
+const decParts = s => { const dp = dpOf(s); return { N: parseInt(s.replace('.', ''), 10), dp }; };
+function rdec(intMin, intMax, dp) { let f = ''; for (let i = 0; i < dp; i++) f += (i === dp - 1 ? ri(1, 9) : ri(0, 9)); return dp ? ri(intMin, intMax) + '.' + f : String(ri(intMin, intMax)); }
+const money = (q) => '£' + fmtScaled(Math.round(q.n * 100 / q.d), 2);
+
+/* ===== formatting (HTML) ===== */
+const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const fH = q => q.d === 1 ? String(q.n) : frac(q.n, q.d);              // plain fraction / integer
+const mixedH = (w, n, d) => `<span class="mixed">${w}${frac(n, d)}</span>`;
+function mH(q) { if (q.d === 1) return String(q.n); if (q.n > q.d) { const w = Math.floor(q.n / q.d); const r = q.n - w * q.d; return r ? mixedH(w, r, q.d) : String(w); } return frac(q.n, q.d); }
+function qFull(q) { if (q.d > 1 && q.n > q.d) return mH(q) + ' <span class="muted">(or ' + frac(q.n, q.d) + ')</span>'; return mH(q); }
+const qPlain = q => q.d === 1 ? String(q.n) : q.n + '/' + q.d;
+
+/* ===== parsing what the student types ===== */
+function parseInfo(raw) {
+  if (raw == null) return null;
+  let s = String(raw).trim().replace(/[£\u00a3,]/g, '').replace(/\u2212/g, '-').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ');
+  const um = s.match(/^([\d\s.\/]+?)\s*[a-zA-Z²³]+\.?$/); if (um) s = um[1].trim();
+  let m;
+  if ((m = s.match(/^(\d{1,9}) (\d{1,9})\/(\d{1,9})$/))) { const d = +m[3]; if (!d) return null; return { q: Q(+m[1] * d + +m[2], d), form: 'mixed' }; }
+  if ((m = s.match(/^(\d{1,9})\/(\d{1,9})$/))) { const d = +m[2]; if (!d) return null; const q = Q(+m[1], d); return { q, form: 'frac', reducible: gcd(+m[1], d) > 1 && d !== 1, n: +m[1], d }; }
+  if ((m = s.match(/^(\d{0,9})(\.(\d{0,9}))?$/)) && (m[1] || m[3])) { const f = m[3] || ''; return { q: Q(parseInt((m[1] || '0') + f, 10), pow10(f.length)), form: m[2] ? 'dec' : 'int' }; }
+  return null;
+}
+const parseInput = raw => { const i = parseInfo(raw); return i ? i.q : null; };
+
+/* ===== persistence ===== */
+const STORE = 'pavitro_unit2_v1';
+let memStore = null;
+function loadState() {
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.lessons) return s; } catch (e) { }
+  return memStore || { lessons: {}, quiz: { best: null, attempts: 0 } };
+}
+function saveState(s) { memStore = s; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) { } }
+const lessonState = (s, id) => (s.lessons[id] = s.lessons[id] || { streak: 0, mastered: false, answered: 0, correct: 0 });
+
+/* ===== animation stepper widget ===== */
+function applyDataTo(root) {
+  $$('[data-to]', root).forEach(e => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      e.getAttribute('data-to').split(';').forEach(p => { const i = p.indexOf(':'); if (i > 0) e.style.setProperty(p.slice(0, i).trim(), p.slice(i + 1).trim()); });
+    }));
+  });
+}
+/* spec: {title, intro, fields:[{id,label,value,type}], random(), build(vals) -> {steps:[{note,html}]} | {error} } */
+function mountAnim(host, spec) {
+  const box = document.createElement('div'); box.className = 'anim';
+  const fields = spec.fields || [];
+  box.innerHTML = `<h3>${spec.title}</h3>${spec.intro ? `<p class="muted" style="margin:.2em 0 .6em">${spec.intro}</p>` : ''}
+   <div class="ain">${fields.map(f => f.type === 'select'
+    ? `<label>${f.label} <select data-f="${f.id}">${f.options.map(o => `<option${o === f.value ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`
+    : `<label>${f.label} <input data-f="${f.id}" value="${esc(f.value)}" autocomplete="off" inputmode="text"></label>`).join('')}
+   ${fields.length ? '<button class="btn small" data-a="show">Show me ▶</button>' : ''}${spec.random ? '<button class="btn small sec" data-a="rand">🎲 New numbers</button>' : ''}<span class="err"></span></div>
+   <div class="stage" aria-live="polite"></div><div class="anote"></div>
+   <div class="ctl"><button class="btn small sec" data-a="back">◀ Back</button><button class="btn small" data-a="play">▶ Play</button><button class="btn small sec" data-a="next">Next ▶</button><button class="btn small sec" data-a="restart">↺ Restart</button><span class="stepdots"></span></div>`;
+  host.appendChild(box);
+  const stage = $('.stage', box), note = $('.anote', box), dots = $('.stepdots', box), err = $('.err', box), playBtn = $('[data-a=play]', box);
+  let steps = [], i = 0, timer = null;
+  const vals = () => { const v = {}; $$('[data-f]', box).forEach(e => v[e.dataset.f] = e.value.trim()); return v; };
+  function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = '▶ Play'; }
+  function show() {
+    const s = steps[i];
+    stage.innerHTML = s.html; note.innerHTML = s.note; applyDataTo(stage);
+    dots.innerHTML = steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'past' : ''}"></i>`).join('');
+    $('[data-a=back]', box).disabled = i === 0; $('[data-a=next]', box).disabled = i === steps.length - 1;
+    if (i === steps.length - 1) stop();
+  }
+  function build() {
+    stop(); const r = spec.build(vals());
+    if (r.error) { err.textContent = r.error; return false; }
+    err.textContent = ''; steps = r.steps; i = 0; show(); return true;
+  }
+  box.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return; const act = a.dataset.a;
+    if (act === 'next' && i < steps.length - 1) { stop(); i++; show(); }
+    else if (act === 'back' && i > 0) { stop(); i--; show(); }
+    else if (act === 'restart') { stop(); i = 0; show(); }
+    else if (act === 'show') { build(); }
+    else if (act === 'rand') { const v = spec.random(); $$('[data-f]', box).forEach(x => { if (v[x.dataset.f] != null) x.value = v[x.dataset.f]; }); build(); }
+    else if (act === 'play') {
+      if (timer) { stop(); return; }
+      if (i === steps.length - 1) i = 0, show();
+      playBtn.textContent = '❚❚ Pause';
+      timer = setInterval(() => { if (i < steps.length - 1) { i++; show(); } else stop(); }, 2600);
+    }
+  });
+  $$('[data-f]', box).forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') build(); }));
+  build();
+  return { box, build, get steps() { return steps; }, stop };
+}
+const stageHTML = h => `<div class="stage">${h}</div>`;
+
+/* ===== column addition / subtraction with carrying & borrowing ===== */
+function placeName(pos) { return ({ 0: 'ones', 1: 'tens', 2: 'hundreds', 3: 'thousands', 4: 'ten-thousands', 5: 'hundred-thousands', '-1': 'tenths', '-2': 'hundredths', '-3': 'thousandths', '-4': 'ten-thousandths' })[pos] || 'next'; }
+const roundWhole = s => { const q = decToQ(s); return Math.floor((2 * q.n + q.d) / (2 * q.d)); };
+function colCalc(op, A, B) {
+  const [ai, af = ''] = A.split('.'), [bi, bf = ''] = B.split('.');
+  const I = Math.max(ai.length, bi.length), F = Math.max(af.length, bf.length);
+  const aI = ai.padStart(I, ' '), bI = bi.padStart(I, ' '), aF = af.padEnd(F, '_'), bF = bf.padEnd(F, '_');
+  const cols = [];
+  if (op === '+') cols.push({ kind: 'lead', pos: I, t: 0, b: 0, tc: ' ', bc: ' ' });
+  for (let k = 0; k < I; k++) cols.push({ kind: 'dig', pos: I - 1 - k, t: aI[k] === ' ' ? 0 : +aI[k], b: bI[k] === ' ' ? 0 : +bI[k], tc: aI[k], bc: bI[k] });
+  if (F > 0) cols.push({ kind: 'dot', pos: 0 });
+  for (let k = 0; k < F; k++) cols.push({ kind: 'dig', pos: -(k + 1), t: aF[k] === '_' ? 0 : +aF[k], b: bF[k] === '_' ? 0 : +bF[k], tc: aF[k], bc: bF[k] });
+  const n = cols.length, hasPad = aF.includes('_') || bF.includes('_');
+  const st = { hi: -1, padShown: false, carry: {}, newTop: {}, res: {}, dotRes: false, fresh: [], note: '' };
+  const snaps = [];
+  const push = note => { snaps.push(JSON.parse(JSON.stringify(Object.assign({}, st, { note })))); st.fresh = []; };
+  push(`Write the numbers in columns, lining up the <b>decimal points</b> so that ${op === '+' ? 'ones sit above ones, tenths above tenths' : 'matching place values sit in the same column'}.`);
+  if (hasPad) { st.padShown = true; st.fresh = ['pad']; push(`Fill the empty spaces after the point with <b>zeros</b>. They don't change the value (for example 3.7 = 3.70), but they stop us getting muddled.`); }
+  const nextDig = c => { let j = c - 1; while (j >= 0 && cols[j].kind === 'dot') j--; return j; };
+  const tops = cols.map(c => c.t);
+  let carry = 0;
+  for (let c = n - 1; c >= 0; c--) {
+    const col = cols[c];
+    if (col.kind === 'dot') { st.dotRes = true; st.hi = c; st.fresh = ['dot']; push('Bring the decimal point straight down into the answer.'); continue; }
+    if (col.kind === 'lead') { if (carry > 0) { st.res[c] = carry; st.hi = c; st.fresh = ['r' + c]; push(`Nothing left to add, so bring down the carried <b>${carry}</b>.`); } continue; }
+    st.hi = c; const nm = placeName(col.pos);
+    if (op === '+') {
+      const s = col.t + col.b + carry; const nc = nextDig(c);
+      st.res[c] = s % 10; st.fresh = ['r' + c];
+      let txt = `<b>${nm}</b>: ${col.t} + ${col.b}${carry ? ` + ${carry} (carried)` : ''} = <b>${s}</b>. `;
+      if (s >= 10) { st.carry[nc] = 1; st.fresh.push('c' + nc); txt += `Write ${s % 10} and <b>carry 1</b> into the ${placeName(cols[nc].pos)} column.`; } else txt += `Write ${s}.`;
+      carry = s >= 10 ? 1 : 0; push(txt);
+    } else {
+      let t = tops[c]; const b = col.b;
+      if (t < b) {
+        let j = c - 1; while (j >= 0 && (cols[j].kind === 'dot' || tops[j] === 0)) j--;
+        tops[j] -= 1; st.newTop[j] = tops[j]; st.fresh = ['c' + j];
+        let k = c - 1, passed = false;
+        while (k > j) { if (cols[k].kind === 'dig') { tops[k] = 9; st.newTop[k] = 9; st.fresh.push('c' + k); passed = true; } k--; }
+        tops[c] += 10; st.newTop[c] = tops[c]; st.fresh.push('c' + c);
+        push(`<b>${nm}</b>: ${t} is smaller than ${b}, so we <b>borrow</b> from the ${placeName(cols[j].pos)} column.${passed ? ' The columns in between have 0, so they each become 9 as the borrow passes along.' : ''} Now we have ${tops[c]} to work with.`);
+        t = tops[c];
+      }
+      st.res[c] = t - b; st.fresh = ['r' + c];
+      push(`<b>${nm}</b>: ${t} − ${b} = <b>${t - b}</b>.`);
+    }
+  }
+  // final answer string
+  let ans = ''; for (let c = 0; c < n; c++) { const col = cols[c]; if (col.kind === 'dot') ans += '.'; else if (st.res[c] !== undefined) ans += st.res[c]; }
+  ans = trimDec(ans.replace(/^0+(?=\d)/, ''));
+  const est = op === '+' ? roundWhole(A) + roundWhole(B) : roundWhole(A) - roundWhole(B);
+  st.hi = -1; st.fresh = ['ans'];
+  push(`So <b>${A} ${op === '+' ? '+' : '−'} ${B} = <span class="ans">${ans}</span></b>. Quick check with an estimate: ${roundWhole(A)} ${op === '+' ? '+' : '−'} ${roundWhole(B)} = ${est}, and ${ans} is close to that. ✓`);
+  // leading zeros in the answer are not shown
+  const hide = new Set(); { let lead = true; for (let c = 0; c < n; c++) { const col = cols[c]; if (col.kind === 'dot') { lead = false; continue; } if (lead && col.pos > 0 && (st.res[c] === 0 || st.res[c] === undefined) && cols[c].kind !== 'dot') hide.add(c); else lead = false; } }
+  const render = s => {
+    const cell = (c, content, cls = '') => `<td class="${cls}${s.hi === c ? ' hl' : ''}">${content}</td>`;
+    const pop = k => s.fresh.includes(k) ? ' pop' : '';
+    let h = '<table class="cc"><tr class="cr"><td class="g"></td>';
+    for (let c = 0; c < n; c++) { const v = s.newTop[c], cv = s.carry[c]; h += cell(c, v !== undefined ? `<span class="bor${pop('c' + c)}" style="display:inline-block">${v}</span>` : cv !== undefined ? `<span class="${pop('c' + c)}" style="display:inline-block">${cv}</span>` : '', v !== undefined ? 'bor' : ''); }
+    h += '</tr><tr><td class="g"></td>';
+    for (let c = 0; c < n; c++) { const col = cols[c]; if (col.kind === 'dot') h += cell(c, '.'); else { const ch = col.tc; const content = ch === ' ' ? '' : ch === '_' ? (s.padShown ? `<span class="${pop('pad')}" style="display:inline-block">0</span>` : '') : ch; h += cell(c, content, (ch === '_' ? 'dim ' : '') + (s.newTop[c] !== undefined ? 'old' : '')); } }
+    h += `</tr><tr><td class="g">${op === '+' ? '+' : '−'}</td>`;
+    for (let c = 0; c < n; c++) { const col = cols[c]; if (col.kind === 'dot') h += cell(c, '.'); else { const ch = col.bc; const content = ch === ' ' ? '' : ch === '_' ? (s.padShown ? `<span class="${pop('pad')}" style="display:inline-block">0</span>` : '') : ch; h += cell(c, content, ch === '_' ? 'dim' : ''); } }
+    h += '</tr><tr class="res"><td class="g"></td>';
+    for (let c = 0; c < n; c++) { const col = cols[c]; if (col.kind === 'dot') h += cell(c, s.dotRes ? `<span class="${pop('dot')}" style="display:inline-block">.</span>` : ''); else { const v = s.res[c]; h += cell(c, v !== undefined && !hide.has(c) ? `<span class="${pop('r' + c)}" style="display:inline-block">${v}</span>` : '', 'resd'); } }
+    return h + '</tr></table>';
+  };
+  return { steps: snaps.map(s => ({ note: s.note, html: render(s) })), answer: ans };
+}
+function colCalcWorking(op, A, B) { const r = colCalc(op, A, B); return `<div class="stage">${r.steps[r.steps.length - 1].html}</div>`; }
+
+/* ===== long division ===== */
+function longDiv(dividendStr, d, mode) {
+  const chars = dividendStr.split(''); const ext = [];
+  if (mode === 'dec') {
+    let rem = 0; for (const ch of chars) if (ch !== '.') rem = (rem * 10 + +ch) % d;
+    if (rem !== 0) { if (!chars.includes('.')) ext.push('.'); let k = 0; while (rem !== 0 && k < 8) { rem = (rem * 10) % d; ext.push('0'); k++; } if (rem !== 0) return { error: 'That answer never ends, so try another pair of numbers.' }; }
+  }
+  const all = chars.concat(ext), N = all.length, dot = all.indexOf('.');
+  let acc = 0, start = -1;
+  for (let i = 0; i < N; i++) { if (all[i] === '.') continue; acc = acc * 10 + +all[i]; if (acc >= d) { start = i; break; } }
+  if (dot >= 0) { if (start === -1 || start > dot - 1) start = dot - 1; } else if (start === -1) start = N - 1;
+  const st = { reveal: chars.length, q: Array(N).fill(''), rows: [], hl: null, fresh: [], note: '', fin: false };
+  const snaps = []; const push = note => { snaps.push(JSON.parse(JSON.stringify(Object.assign({}, st, { note })))); st.fresh = []; };
+  push(`Set it out: the <b>divisor</b> (${d}) goes outside, the number we are dividing (<b>${dividendStr}</b>) goes inside. We'll repeat <b>D</b>ivide, <b>M</b>ultiply, <b>S</b>ubtract, <b>B</b>ring down.`);
+  let partial = 0; for (let i = 0; i <= start; i++) if (all[i] !== '.') partial = partial * 10 + +all[i];
+  for (let i = start; i < N; i++) {
+    const ch = all[i];
+    if (i > start) {
+      if (i >= st.reveal) { st.reveal = i + 1; st.fresh = ['d' + i]; push(ch === '.' ? `There is still a remainder, so put a <b>decimal point</b> after the number and add zeros. This doesn't change its value (7 = 7.00).` : `Still a remainder: add another zero and carry on.`); }
+      if (ch === '.') { st.q[i] = '.'; st.fresh = ['q' + i]; push('Write the <b>decimal point</b> in the answer, straight above the decimal point in the number.'); continue; }
+      partial = partial * 10 + +ch;
+      if (st.rows.length) { const last = st.rows[st.rows.length - 1]; last.end = i; last.text = String(partial); st.fresh = ['r' + (st.rows.length - 1)]; } else st.hl = { from: 0, to: i };
+      push(`<b>B</b>ring down the next digit: <b>${ch}</b>. Now we are dividing ${partial}.`);
+    } else { st.hl = { from: 0, to: i }; push(`Start with the first digits. <b>D</b>ivide: how many ${d}s fit into <b>${partial}</b>?`); }
+    const q = Math.floor(partial / d);
+    st.q[i] = String(q); st.fresh = ['q' + i];
+    if (q === 0) { push(`${d} doesn't fit into ${partial}, so write <b>0</b> above and keep going.`); continue; }
+    push(`${d} × ${q} = ${q * d}, which is the biggest multiple of ${d} that fits into ${partial} (${d} × ${q + 1} = ${(q + 1) * d} is too big). Write <b>${q}</b> above.`);
+    st.rows.push({ end: i, text: String(q * d), kind: 'prod' }); st.fresh = ['r' + (st.rows.length - 1)];
+    push(`<b>M</b>ultiply: ${q} × ${d} = ${q * d}. Write it underneath.`);
+    const before = partial; partial -= q * d;
+    st.rows.push({ end: i, text: String(partial), kind: 'res' }); st.fresh = ['r' + (st.rows.length - 1)];
+    push(`<b>S</b>ubtract: ${before} − ${q * d} = <b>${partial}</b>.`);
+  }
+  const qstr = st.q.join('').replace(/^0+(?=\d)/, '');
+  st.fin = true; st.hl = null; st.fresh = ['fin'];
+  const remainderText = mode === 'dec' ? '' : (partial > 0 ? ` Nothing left to bring down, so <b>${partial}</b> is the <b>remainder</b>.` : ' There is nothing left over, so it divides exactly.');
+  const answerText = mode === 'dec' ? `<span class="ans">${trimDec(qstr)}</span>` : `<span class="ans">${qstr}${partial > 0 ? ' remainder ' + partial : ''}</span>`;
+  push(`${remainderText} <b>${dividendStr} ÷ ${d} = ${answerText}</b>. Check: ${trimDec(qstr)} × ${d} ${partial > 0 ? '+ ' + partial + ' ' : ''}= ${dividendStr}${mode === 'dec' ? '' : ''}. ✓`);
+  const render = s => {
+    let h = '<table class="ld"><tr><td class="dv"></td><td class="g"></td>';
+    for (let c = 0; c < N; c++) h += `<td class="q${s.fin ? ' fin' : ''}">${s.q[c] ? `<span class="${s.fresh.includes('q' + c) ? 'pop' : ''}" style="display:inline-block">${s.q[c]}</span>` : ''}</td>`;
+    h += `</tr><tr class="dd"><td class="dv">${d}</td><td class="g brk"></td>`;
+    for (let c = 0; c < N; c++) { const vis = c < s.reveal; const hl = s.hl && c >= s.hl.from && c <= s.hl.to && vis; h += `<td class="top${vis ? '' : ' ghost'}${hl ? ' hl' : ''}"><span class="${s.fresh.includes('d' + c) ? 'pop' : ''}" style="display:inline-block">${all[c]}</span></td>`; }
+    h += '</tr>';
+    s.rows.forEach((r, ri_) => {
+      const arr = Array(N).fill(''); let c = r.end; for (let k = r.text.length - 1; k >= 0; k--) { while (c > 0 && all[c] === '.') c--; arr[c] = r.text[k]; c--; }
+      h += `<tr><td class="dv"></td><td class="g">${r.kind === 'prod' ? '−' : ''}</td>`;
+      for (let k = 0; k < N; k++) h += `<td class="wk${r.kind === 'prod' && arr[k] ? ' ul' : ''}">${arr[k] ? `<span class="${s.fresh.includes('r' + ri_) ? 'pop' : ''}" style="display:inline-block">${arr[k]}</span>` : ''}</td>`;
+      h += '</tr>';
+    });
+    return h + '</table>';
+  };
+  return { steps: snaps.map(s => ({ note: s.note, html: render(s) })), quotient: trimDec(qstr), remainder: partial };
+}
+function longDivWorking(dividendStr, d, mode) { const r = longDiv(dividendStr, d, mode); return r.error ? '' : `<div class="stage">${r.steps[r.steps.length - 1].html}</div>`; }
+
+/* ===== multiplying decimals: ignore points, multiply, count places, slide point ===== */
+const CELL = 34;
+function pointRow(digits, fromGap, toGap, dimN) {
+  // digits: string; point moves from gap index fromGap to toGap (gap k = before digit k)
+  const dot = (g) => g * CELL - 6;
+  return `<div class="pnum" style="width:${digits.length * CELL}px">${digits.split('').map((d, k) => `<span class="d${k < dimN ? ' dim' : ''}">${d}</span>`).join('')}<span class="pdot t" style="left:${dot(fromGap)}px" data-to="left:${dot(toGap)}px">.</span></div>`;
+}
+function roundEst(s) { const q = decToQ(s); if (q.n >= q.d) return String(roundWhole(s)); const sd = trimDec(s); // keep 1 significant figure
+  const dp = dpOf(sd); const N = parseInt(sd.replace('.', ''), 10); const len = String(N).length; const f = pow10(len - 1); const r = Math.round(N / f) * f; return trimDec(fmtScaled(r, dp)); }
+function mulSteps(A, B) {
+  const a = decParts(A), b = decParts(B), P = a.N * b.N, dp = a.dp + b.dp;
+  const ea = roundEst(A), eb = roundEst(B), est = qToDec(qmul(decToQ(ea), decToQ(eb)));
+  const ans = trimDec(fmtScaled(P, dp));
+  let digits = String(P); const padN = Math.max(0, dp + 1 - digits.length); digits = '0'.repeat(padN) + digits;
+  const toGap = digits.length - dp, fromGap = digits.length;
+  const big = h => `<div class="lines">${h}</div>`;
+  const steps = [];
+  steps.push({ note: `<b>Estimate first.</b> Round the numbers to make them easy: ${A} ≈ ${ea} and ${B} ≈ ${eb}. So ${ea} × ${eb} = <b>${est}</b>. Our answer should be close to ${est}.`, html: big(`<div class="big">${A} × ${B}</div><div class="fadein big" style="color:var(--amber)">≈ ${ea} × ${eb} = ${est}</div>`) });
+  const dotSpan = '<span class="t" style="display:inline-block;color:var(--red)" data-to="opacity:0;transform:translateY(20px)">.</span>';
+  steps.push({ note: `<b>Ignore the decimal points</b> for now and just multiply the whole numbers: ${a.N} × ${b.N}.`, html: big(`<div class="big">${A.replace('.', dotSpan)} × ${B.replace('.', dotSpan)}</div><div class="big pop">${a.N} × ${b.N}</div>`) });
+  steps.push({ note: `Multiply as whole numbers (use any method you like): ${a.N} × ${b.N} = <b>${P}</b>.`, html: big(`<div class="big">${a.N} × ${b.N} = <span class="ans pop" style="display:inline-block">${P}</span></div>`) });
+  steps.push({ note: `<b>Count the decimal places</b> in the numbers we started with: ${A} has <b>${a.dp}</b>, ${B} has <b>${b.dp}</b>. That is ${a.dp} + ${b.dp} = <b>${dp}</b> decimal places in total.`, html: big(`<div class="big"><span style="color:var(--blue)">${A}</span> × <span style="color:var(--purple)">${B}</span></div><div class="big pop"><span style="color:var(--blue)">${a.dp}</span> + <span style="color:var(--purple)">${b.dp}</span> = <span class="ans">${dp}</span> decimal place${dp === 1 ? '' : 's'}</div>`) });
+  steps.push({ note: `Start with the point at the end of ${P}, then <b>slide it ${dp} place${dp === 1 ? '' : 's'} to the left</b>${padN ? ` (we need ${padN} extra zero${padN === 1 ? '' : 's'} at the front to make room)` : ''}.`, html: big(`<div class="big">${P}</div>${pointRow(digits, fromGap, toGap, padN)}`) });
+  steps.push({ note: `<b>${A} × ${B} = <span class="ans">${ans}</span></b>. That is close to our estimate of ${est}, so it makes sense. ✓`, html: big(`<div class="big">${A} × ${B} = <span class="ans pop" style="display:inline-block">${ans}</span></div><div class="muted">estimate: ${est}</div>`) });
+  return { steps, answer: ans };
+}
+function mulWorking(A, B) {
+  const a = decParts(A), b = decParts(B), P = a.N * b.N, dp = a.dp + b.dp, ans = trimDec(fmtScaled(P, dp));
+  const ea = roundEst(A), eb = roundEst(B), est = qToDec(qmul(decToQ(ea), decToQ(eb)));
+  return `<div class="working"><p><b>Estimate:</b> ${ea} × ${eb} = ${est}.</p><p><b>Ignore the points:</b> ${a.N} × ${b.N} = ${P}.</p><p><b>Count decimal places:</b> ${a.dp} + ${b.dp} = ${dp}, so the answer has ${dp} decimal place${dp === 1 ? '' : 's'}.</p><p>${A} × ${B} = <b class="ans">${ans}</b> (close to the estimate ✓).</p></div>`;
+}
+
+/* ===== area model for decimals (one whole digit + one tenths digit each) ===== */
+function areaSVG(A, B, upto) {
+  const [aw, at] = A.split('.').map(Number), [bw, bt] = B.split('.').map(Number);
+  const S = 56, small = v => Math.max(v * S / 10, 44);
+  const cw = [aw * S, small(at)], rh = [bw * S, small(bt)];
+  const L = 70, T = 50, W = cw[0] + cw[1], H = rh[0] + rh[1];
+  const colV = [String(aw), '0.' + at], rowV = [String(bw), '0.' + bt];
+  const areas = [[qmul(Q(aw), Q(bw)), qmul(Q(at, 10), Q(bw))], [qmul(Q(aw), Q(bt, 10)), qmul(Q(at, 10), Q(bt, 10))]];
+  const colours = ['#5b8def', '#f2a33a', '#3bb98a', '#b46be8'];
+  let s = `<svg class="bars" viewBox="0 0 ${L + W + 150} ${T + H + 40}" width="${Math.min((L + W + 150) * 1.35, 640)}" role="img" aria-label="area model">`;
+  s += `<text x="${L + cw[0] / 2}" y="${T - 12}" text-anchor="middle" font-size="20" font-weight="800">${colV[0]}</text><text x="${L + cw[0] + cw[1] / 2}" y="${T - 12}" text-anchor="middle" font-size="20" font-weight="800">${colV[1]}</text>`;
+  s += `<text x="${L + W / 2}" y="${T - 32}" text-anchor="middle" font-size="14" fill="#626a7a">${A}  (= ${colV[0]} + ${colV[1]})</text>`;
+  s += `<text x="${L - 10}" y="${T + rh[0] / 2 + 6}" text-anchor="end" font-size="20" font-weight="800">${rowV[0]}</text><text x="${L - 10}" y="${T + rh[0] + rh[1] / 2 + 6}" text-anchor="end" font-size="20" font-weight="800">${rowV[1]}</text>`;
+  s += `<text x="14" y="${T + H / 2}" font-size="14" fill="#626a7a" transform="rotate(-90 14 ${T + H / 2})" text-anchor="middle">${B}</text>`;
+  const order = [[0, 0], [1, 0], [0, 1], [1, 1]]; // [col,row]
+  order.forEach(([ci, rj], k) => {
+    const x = L + (ci ? cw[0] : 0), y = T + (rj ? rh[0] : 0), w = cw[ci], h = rh[rj];
+    const shown = upto > k; const area = qToDec(areas[rj][ci]);
+    const first = upto === k + 1;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${colours[k]}" stroke="#21242c" stroke-width="2" class="t" style="fill-opacity:${shown ? (first ? 0.05 : 0.45) : 0}" ${first ? `data-to="fill-opacity:.45"` : ''}/>`;
+    if (shown) s += `<text x="${x + w / 2}" y="${y + h / 2 + 6}" text-anchor="middle" font-size="${w < 60 ? 16 : 22}" font-weight="800" class="${first ? 'pop' : ''}" style="transform-box:fill-box;transform-origin:center">${area}</text>`;
+    else s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#21242c" stroke-width="2"/>`;
+  });
+  const sumTxt = areas.flat().map(q => qToDec(q));
+  if (upto >= 1) s += `<text x="${L + W + 14}" y="${T + 20}" font-size="15" fill="#626a7a">areas so far:</text>` + order.map(([ci, rj], k) => k < upto ? `<text x="${L + W + 14}" y="${T + 44 + k * 24}" font-size="17" font-weight="700" fill="${colours[k]}">${k ? '+ ' : ''}${qToDec(areas[rj][ci])}</text>` : '').join('');
+  return s + '</svg>';
+}
+function areaSteps(A, B) {
+  if (!/^[1-9]\.[1-9]$/.test(A) || !/^[1-9]\.[1-9]$/.test(B)) return { error: 'For the area model, use numbers like 1.3 and 2.4: one digit, a point, then one digit (the first digit can\'t be 0).' };
+  const [aw, at] = A.split('.').map(Number), [bw, bt] = B.split('.').map(Number);
+  const total = qToDec(qmul(decToQ(A), decToQ(B)));
+  const parts = [qmul(Q(aw), Q(bw)), qmul(Q(at, 10), Q(bw)), qmul(Q(aw), Q(bt, 10)), qmul(Q(at, 10), Q(bt, 10))].map(qToDec);
+  const wrap = h => `<div class="stage" style="min-height:0">${h}</div>`;
+  return { answer: total, steps: [
+    { note: `Split each number into its <b>whole part</b> and its <b>decimal part</b>: ${A} = ${aw} + 0.${at} and ${B} = ${bw} + 0.${bt}. The big rectangle has sides ${A} and ${B}, so its area is ${A} × ${B}. (The drawing isn't exactly to scale.)`, html: areaSVG(A, B, 0) },
+    { note: `Whole × whole: ${aw} × ${bw} = <b>${parts[0]}</b>.`, html: areaSVG(A, B, 1) },
+    { note: `0.${at} × ${bw}: that is ${at} tenths × ${bw} = ${at * bw} tenths = <b>${parts[1]}</b>.`, html: areaSVG(A, B, 2) },
+    { note: `${aw} × 0.${bt}: ${bt} tenths × ${aw} = ${bt * aw} tenths = <b>${parts[2]}</b>.`, html: areaSVG(A, B, 3) },
+    { note: `0.${at} × 0.${bt}: tenths × tenths gives <b>hundredths</b>. ${at} × ${bt} = ${at * bt}, so it is ${at * bt} hundredths = <b>${parts[3]}</b>.`, html: areaSVG(A, B, 4) },
+    { note: `Add all four areas: ${parts.join(' + ')} = <b class="ans">${total}</b>. So <b>${A} × ${B} = ${total}</b>.`, html: areaSVG(A, B, 4) + `<div class="big ans pop" style="margin-left:10px">= ${total}</div>` }
+  ] };
+}
+function areaWorking(A, B) { const r = areaSteps(A, B); return r.error ? '' : `<div class="stage" style="min-height:0">${r.steps[4].html}</div>`; }
+
+/* ===== dividing decimals: shift the point ===== */
+function shiftSteps(A, B) {
+  const a = decParts(A), b = decParts(B);
+  if (b.dp === 0) return { error: 'The divisor (the second number) needs a decimal point for this animation, e.g. 4.5 and 0.15.' };
+  const m = b.dp; const q = qdiv(decToQ(A), decToQ(B)); const ans = qToDec(q);
+  if (ans === null) return { error: 'Choose numbers whose answer ends (e.g. 4.5 and 0.15).' };
+  const A2 = trimDec(fmtScaled(a.N * pow10(Math.max(0, m - a.dp)), Math.max(0, a.dp - m)));
+  const B2 = String(b.N);
+  const digitsA = String(a.N).padStart(a.dp + 1, '0');
+  const padA = Math.max(0, m - a.dp);
+  const dA = digitsA + '0'.repeat(padA); const dimA = digitsA.length - String(a.N).length, dimB = String(b.N).padStart(b.dp + 1, '0').length - String(b.N).length;
+  const gapA0 = digitsA.length - a.dp, gapA1 = gapA0 + m;
+  const dB = String(b.N).padStart(b.dp + 1, '0'); const gapB0 = dB.length - b.dp, gapB1 = dB.length;
+  const row = (A_, B_, gA0, gA1, gB0, gB1, stage) => `<div style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:center"><div>${pointRow(A_, gA0, gA1, 0)}</div><div class="big">÷</div><div>${pointRow(B_, gB0, gB1, 0)}</div></div>`;
+  const steps = [];
+  steps.push({ note: `We want to work out <b>${A} ÷ ${B}</b>. Dividing by a decimal is awkward, so we'll change it into a division by a <b>whole number</b>.`, html: `<div class="eq"><div class="blk">${A}</div><div>÷</div><div class="blk">${B}</div></div>` });
+  steps.push({ note: `<b>Multiplying both numbers by ${pow10(m)}</b> doesn't change the answer, because both get ${pow10(m)} times bigger (like doubling both a recipe and the number of guests). Multiplying by ${pow10(m)} slides the decimal point <b>${m} place${m === 1 ? '' : 's'} to the right</b> in both numbers.`, html: `<div class="eq"><div class="blk">${A}</div><div>÷</div><div class="blk">${B}</div></div><div class="eq fadein" style="color:var(--blue)">× ${pow10(m)} &nbsp; and &nbsp; × ${pow10(m)}</div>` });
+  const dAn = dA, dBn = dB;
+  steps.push({ note: `Watch the points slide ${m} place${m === 1 ? '' : 's'} to the right. ${padA ? `We add ${padA} zero${padA === 1 ? '' : 's'} to ${A} to fill the gap. ` : ''}The divisor becomes the whole number <b>${B2}</b>.`, html: `<div style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:center"><div>${pointRow(dA, gapA0, gapA1, dimA)}</div><div class="big">÷</div><div>${pointRow(dB, gapB0, gapB1, dimB)}</div></div>` });
+  steps.push({ note: `Now it is a much friendlier sum: <b>${A2} ÷ ${B2}</b>. Do it with long division (or any method you like).`, html: `<div class="big">${A} ÷ ${B} = <span class="pop" style="display:inline-block;color:var(--blue)">${A2} ÷ ${B2}</span></div>` });
+  steps.push({ note: `${A2} ÷ ${B2} = <b class="ans">${ans}</b>, so <b>${A} ÷ ${B} = ${ans}</b>. Check: ${ans} × ${B} = ${qToDec(qmul(decToQ(ans), decToQ(B)))}. ✓`, html: `<div class="big">${A} ÷ ${B} = <span class="ans pop" style="display:inline-block">${ans}</span></div>` });
+  return { steps, answer: ans, shifted: [A2, B2] };
+}
+function shiftWorking(A, B) { const r = shiftSteps(A, B); if (r.error) return ''; const m = decParts(B).dp; const ld = longDiv(r.shifted[0], +r.shifted[1], 'dec'); return `<div class="working"><p>Make the divisor a whole number: multiply <b>both</b> numbers by ${pow10(m)} (slide both points ${m} place${m === 1 ? '' : 's'} right).</p><p>${A} ÷ ${B} = ${r.shifted[0]} ÷ ${r.shifted[1]} = <b class="ans">${r.answer}</b></p></div>` + (ld.error ? '' : `<div class="stage">${ld.steps[ld.steps.length - 1].html}</div>`); }
+
+/* ===== fraction bars (how many groups?) ===== */
+const GROUP_COLS = ['#5b8def', '#f2a33a', '#3bb98a', '#b46be8', '#e85d75', '#2fb5c9'];
+function barInfo(A, B) { // A, B = Q ; returns drawing info or null if too big
+  const a = A, b = B; const L0 = lcm(a.d, b.d); const rows = Math.max(1, Math.ceil(a.n / a.d)); // whole bars
+  if (b.d === 1 && b.n >= 2) { // sharing
+    const n = b.n; const L = a.d * n; if (L > 24 || rows > 3) return null; return { mode: 'share', L, rows, X: a.n * n, y: a.n, n, Lunit: a.d };
+  }
+  const L = L0; if (L > 24 || rows > 4) return null;
+  const X = a.n * (L / a.d), y = b.n * (L / b.d);
+  return { mode: 'groups', L, rows, X, y, Lunit: a.d };
+}
+function barsSVG(info, A, B, stage) {
+  // stage: 1 = dividend, 2 = cut into L, 3 = groups shown
+  const { L, rows, X, y, mode } = info; const sw = Math.floor(Math.min(380, 22 * L + 120) / L * 1), W = sw * L, RH = 40, GAP = 26, left = 12, top = 30;
+  let s = `<svg class="bars" viewBox="0 0 ${W + left * 2 + 10} ${top + rows * (RH + GAP) + 20}" width="${Math.min((W + left * 2 + 10) * 1.5, 660)}" role="img" aria-label="fraction bars">`;
+  const unitStep = L / A.d;
+  for (let r = 0; r < rows; r++) {
+    const y0 = top + r * (RH + GAP);
+    for (let j = 0; j < L; j++) {
+      const g = r * L + j, filled = g < X; const x0 = left + j * sw;
+      s += `<rect x="${x0}" y="${y0}" width="${sw}" height="${RH}" fill="${filled ? '#9fc0ff' : '#fff'}" stroke="none"/>`;
+      if (stage >= 3 && filled) {
+        const k = Math.floor(g / y); const full = (k + 1) * y <= X; const col = GROUP_COLS[k % 6];
+        s += `<rect x="${x0}" y="${y0}" width="${sw}" height="${RH}" fill="${col}" class="t" style="fill-opacity:${stage === 3 ? 0 : (full ? .75 : .35)};transition-delay:${(k * 0.55).toFixed(2)}s" ${stage === 3 ? `data-to="fill-opacity:${full ? .75 : .35}"` : ''}/>`;
+        if (g % y === 0) s += `<text x="${x0 + Math.min(y, X - g) * sw / 2}" text-anchor="middle" y="${y0 + RH + 20}" font-size="16" font-weight="800" fill="${col}" class="${stage === 3 ? 'pop' : ''}" style="animation-delay:${(k * 0.55).toFixed(2)}s;transform-box:fill-box">${full ? (mode === 'share' || y * sw < 70 ? '' : 'group ') + (k + 1) : (mode === 'share' ? '' : (Q(X - k * y, y).n + '/' + Q(X - k * y, y).d + (y * sw < 70 ? '' : ' of a group')))}</text>`;
+      }
+    }
+    for (let j = 0; j <= L; j++) {
+      const x0 = left + j * sw; const major = j % unitStep === 0;
+      if (major) s += `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + RH}" stroke="#21242c" stroke-width="2.4"/>`;
+      else s += `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + RH}" stroke="#21242c" stroke-width="1.2" class="t" style="opacity:${stage > 2 ? 1 : 0}" ${stage === 2 ? 'data-to="opacity:1"' : ''}/>`;
+    }
+    s += `<rect x="${left}" y="${y0}" width="${W}" height="${RH}" fill="none" stroke="#21242c" stroke-width="2.4"/>`;
+  }
+  return s + '</svg>';
+}
+function barSteps(Aq, Bq, Atxt, Btxt) {
+  const info = barInfo(Aq, Bq);
+  if (!info) return null;
+  const { L, X, y, mode } = info; const ans = qdiv(Aq, Bq);
+  const dispA = Atxt, dispB = Btxt;
+  const steps = [];
+  const wholes = Aq.d === 1;
+  steps.push({ note: wholes ? `Here ${Aq.n === 1 ? 'is' : 'are'} <b>${Aq.n}</b> whole bar${Aq.n === 1 ? '' : 's'}.` : `Here is a bar. The <b>shaded</b> part is <b>${fH(Aq)}</b> of the whole bar.`, html: barsSVG(Object.assign({}, info, {}), Aq, Bq, 1) });
+  const same = L === Aq.d && (Bq.d === 1 || L === Bq.d);
+  steps.push({ note: mode === 'share' ? `We want to share this equally between <b>${Bq.n}</b>. Cut every piece into ${Bq.n} smaller pieces, so we can split them fairly. Now ${fH(Aq)} = ${X}/${L} of a bar.` : (same ? `The pieces are already the same size as the ones we are counting: every piece is ${frac(1, L)} of a bar.` : `To count how many ${fH(Bq)}s fit, cut the bar into <b>${L}</b> equal pieces so that both fractions use the <b>same size pieces</b>. Then ${fH(Aq)} = ${frac(X, L)} and ${fH(Bq)} = ${frac(y, L)}.`), html: barsSVG(info, Aq, Bq, 2) });
+  steps.push({ note: mode === 'share' ? `Share the ${X} small pieces into <b>${Bq.n}</b> equal groups. Each group gets ${y} piece${y === 1 ? '' : 's'}.` : `How many groups of <b>${y}</b> piece${y === 1 ? '' : 's'} (that is ${fH(Bq)}) fit into the <b>${X}</b> shaded pieces? Count the groups…`, html: barsSVG(info, Aq, Bq, 3) });
+  steps.push({ note: mode === 'share' ? `Each person gets ${y} piece${y === 1 ? '' : 's'} of size ${frac(1, L)}, which is <b class="ans">${fH(ans)}</b> of a bar. So <b>${dispA} ÷ ${dispB} = ${mH(ans)}</b>.` : `${X} ÷ ${y} = ${qPlain(Q(X, y))}${ans.d === 1 ? '' : ' (' + (X % y ? Math.floor(X / y) + ' full group' + (Math.floor(X / y) === 1 ? '' : 's') + ' and part of another' : '') + ')'}. So <b>${dispA} ÷ ${dispB} = <span class="ans">${mH(ans)}</span></b>.`, html: barsSVG(info, Aq, Bq, 4) + `<div class="big ans pop" style="margin-left:12px">${mH(ans)}</div>` });
+  return steps;
+}
+function barStatic(Aq, Bq) { const info = barInfo(Aq, Bq); if (!info) return ''; return `<div class="stage" style="min-height:0">${barsSVG(info, Aq, Bq, 4)}</div>`; }
+
+/* ===== keep – change – flip ===== */
+function parseOperand(str) {
+  const s = String(str).trim().replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ');
+  let m;
+  if ((m = s.match(/^(\d+) (\d+)\/(\d+)$/))) { const w = +m[1], n = +m[2], d = +m[3]; if (!d || n >= d || !n) return null; return { kind: 'mixed', w, n, d, q: Q(w * d + n, d), imp: [w * d + n, d] }; }
+  if ((m = s.match(/^(\d+)\/(\d+)$/))) { const n = +m[1], d = +m[2]; if (!d || !n) return null; return { kind: 'frac', n, d, q: Q(n, d), imp: [n, d] }; }
+  if ((m = s.match(/^(\d+)$/))) { const n = +m[1]; if (!n) return null; return { kind: 'whole', n, q: Q(n), imp: [n, 1] }; }
+  return null;
+}
+const opH = o => o.kind === 'mixed' ? mixedH(o.w, o.n, o.d) : o.kind === 'whole' ? String(o.n) : frac(o.n, o.d);
+const impH = o => frac(o.imp[0], o.imp[1]);
+function kcfSteps(Astr, Bstr) {
+  const A = parseOperand(Astr), B = parseOperand(Bstr);
+  if (!A || !B) return { error: 'Type fractions like 3/4, mixed numbers like 1 1/2 or whole numbers like 3 (no zeros).' };
+  const [an, ad] = A.imp, [bn, bd] = B.imp; const res = qdiv(A.q, B.q);
+  const needConv = A.kind !== 'frac' || B.kind !== 'frac';
+  const stepsOut = []; const lines = [];
+  const L = (h, pop = true) => `<div class="${pop ? 'pop' : ''}">${h}</div>`;
+  const render = (eqState, extra) => `<div class="lines">${eqState}${extra.join('')}</div>`;
+  const eq = (a, op, b, tags) => `<div class="eq"><div class="blk ${tags.k ? 'keep' : ''}">${a}${tags.k ? '<span class="tag pop">KEEP</span>' : ''}</div><div class="blk ${tags.c ? 'chg' : ''}"><span ${tags.c ? 'class="pop"' : ''}>${op}</span>${tags.c ? '<span class="tag pop">CHANGE</span>' : ''}</div><div class="blk ${tags.f ? 'flp' : ''}"><span class="${tags.f ? 'flipin' : ''}">${b}</span>${tags.f ? '<span class="tag pop">FLIP</span>' : ''}</div></div>`;
+  const extra = [];
+  stepsOut.push({ note: `We want to work out <b>${opH(A)} ÷ ${opH(B)}</b>.`, html: render(eq(opH(A), '÷', opH(B), {}), extra) });
+  let curA = opH(A), curB = opH(B);
+  if (needConv) {
+    let t = [];
+    if (A.kind === 'mixed') t.push(`${opH(A)} = (${A.w} × ${A.d} + ${A.n}) / ${A.d} = ${impH(A)}`);
+    if (B.kind === 'mixed') t.push(`${opH(B)} = (${B.w} × ${B.d} + ${B.n}) / ${B.d} = ${impH(B)}`);
+    if (A.kind === 'whole') t.push(`${A.n} = ${frac(A.n, 1)}`);
+    if (B.kind === 'whole') t.push(`${B.n} = ${frac(B.n, 1)}`);
+    curA = impH(A); curB = impH(B);
+    stepsOut.push({ note: `First turn any <b>mixed numbers</b> into <b>improper fractions</b> (and write whole numbers over 1): ${t.join('; ')}.`, html: render(eq(curA, '÷', curB, {}), t.map(x => `<div class="pop" style="font-size:1.1rem">${x}</div>`)) });
+  }
+  stepsOut.push({ note: `<b>KEEP</b> the first fraction exactly as it is.`, html: render(eq(curA, '÷', curB, { k: 1 }), []) });
+  stepsOut.push({ note: `<b>CHANGE</b> the ÷ sign into a × sign.`, html: render(eq(curA, '×', curB, { k: 1, c: 1 }), []) });
+  const flipped = frac(bd, bn);
+  stepsOut.push({ note: `<b>FLIP</b> the second fraction upside down (swap its top and bottom). ${frac(bd, bn) ? '' : ''}Flipping gives the <b>reciprocal</b>: ${frac(bn, bd)} becomes ${flipped}.`, html: render(eq(curA, '×', flipped, { k: 1, c: 1, f: 1 }), []) });
+  const pn = an * bd, pd = ad * bn;
+  const mulLine = `<div class="pop">${frac(an, ad)} × ${flipped} = ${frac(`${an} × ${bd}`, `${ad} × ${bn}`)} = ${frac(pn, pd)}</div>`;
+  stepsOut.push({ note: `<b>Multiply</b> the tops together and the bottoms together: ${an} × ${bd} = ${pn} and ${ad} × ${bn} = ${pd}.`, html: render(eq(curA, '×', flipped, { k: 1, c: 1, f: 1 }), [mulLine]) });
+  const g = gcd(pn, pd);
+  const simp = g > 1 ? `<div class="pop">${frac(pn, pd)} = ${fH(res)} <span class="muted" style="font-size:1rem">(divide top and bottom by ${g})</span></div>` : '';
+  if (g > 1) stepsOut.push({ note: `<b>Simplify</b>: divide the top and bottom by ${g}. ${frac(pn, pd)} = ${fH(res)}.`, html: render(eq(curA, '×', flipped, { k: 1, c: 1, f: 1 }), [mulLine, simp]) });
+  const fin = `<div class="pop big ans">${opH(A)} ÷ ${opH(B)} = ${mH(res)}</div>`;
+  const whole = res.n > res.d && res.d > 1;
+  stepsOut.push({ note: `<b>${opH(A)} ÷ ${opH(B)} = <span class="ans">${mH(res)}</span></b>${whole ? ` (${frac(res.n, res.d)} written as a mixed number)` : ''}. Does it make sense? ${B.q.n < B.q.d ? `Dividing by a number less than 1 gives a <b>bigger</b> answer.` : `Dividing by a number bigger than 1 gives a <b>smaller</b> answer.`} ✓`, html: render(eq(curA, '×', flipped, { k: 1, c: 1, f: 1 }), [mulLine, simp, fin]) });
+  return { steps: stepsOut, answer: res };
+}
+function kcfWorking(Astr, Bstr) { const r = kcfSteps(Astr, Bstr); return r.error ? '' : `<div class="working"><div class="stage" style="min-height:0">${r.steps[r.steps.length - 1].html}</div></div>`; }
+
+/* ===== question generators ===== */
+const NAMES = ['Pavitro', 'Maya', 'Leo', 'Aisha', 'Noah', 'Zara', 'Sam', 'Isla', 'Kai', 'Priya', 'Omar', 'Freya'];
+const mkNum = o => Object.assign({ kind: 'num', lesson: 0, prompt: '', expr: '', answer: null, ans: '', hint: '', working: '', input: 'decimal', unit: '', form: null }, o);
+const decOf = q => qToDec(q);
+const fr = (a, b) => frac(a, b);
+
+/* ---------- Lesson 1: add & subtract decimals ---------- */
+function gAdd() {
+  const A = rdec(1, pick([9, 99, 99, 999]), ri(1, 3)), B = rdec(0, pick([9, 99]), ri(0, 3)) || '1';
+  const ans = decOf(qadd(decToQ(A), decToQ(B)));
+  return mkNum({ lesson: 1, prompt: `Work out <b>${A} + ${B}</b>`, expr: `${A} + ${B}`, answer: decToQ(ans), ans,
+    hint: `Write the numbers in columns with the <b>decimal points lined up</b>. Fill any gaps with zeros, then add from the right, carrying when you reach 10.`,
+    working: `<div class="working"><p>Line up the decimal points and fill the gaps with zeros:</p>${colCalcWorking('+', A, B)}</div>` });
+}
+function bigSmall(maxInt) { let A, B, k = 0; do { A = rdec(1, maxInt, ri(1, 3)); B = rdec(0, maxInt - 1, ri(0, 3)); k++; } while (!(qsub(decToQ(A), decToQ(B)).n > 0) && k < 50); if (!(qsub(decToQ(A), decToQ(B)).n > 0)) { A = '10.5'; B = '3.25'; } return [A, B]; }
+function gSub() {
+  const [A, B] = bigSmall(pick([9, 99, 99, 999])); const ans = decOf(qsub(decToQ(A), decToQ(B)));
+  return mkNum({ lesson: 1, prompt: `Work out <b>${A} − ${B}</b>`, expr: `${A} - ${B}`, answer: decToQ(ans), ans,
+    hint: `Line up the decimal points and fill the gaps with zeros (for example 15 becomes 15.00). Subtract from the right, borrowing from the next column when the top digit is too small.`,
+    working: `<div class="working"><p>Line up the decimal points and fill the gaps with zeros:</p>${colCalcWorking('-', A, B)}</div>` });
+}
+function gWordAdd() {
+  const n = pick(NAMES); const t = ri(0, 2);
+  if (t === 0) {
+    const items = pick([['notebook', 'pen'], ['football magazine', 'bag of sweets'], ['sandwich', 'orange juice'], ['ruler', 'rubber'], ['comic', 'pencil case']]);
+    const A = fmtScaled(ri(150, 899), 2), B = fmtScaled(ri(60, 499), 2); const ans = decOf(qadd(decToQ(A), decToQ(B)));
+    return mkNum({ lesson: 1, prompt: `${n} buys a ${items[0]} for £${A} and a ${items[1]} for £${B}. How much does ${n} spend <b>altogether</b>?`, expr: `${A} + ${B}`, answer: decToQ(ans), ans: '£' + fmtScaled(Math.round(parseFloat(ans) * 100), 2), unit: '£',
+      hint: `Add the two prices. Line up the pence (the digits after the point) first.`, working: `<div class="working"><p>Add the two prices: ${A} + ${B}.</p>${colCalcWorking('+', A, B)}</div>` });
+  }
+  const A = rdec(1, 9, 2), B = rdec(1, 9, 1); const ans = decOf(qadd(decToQ(A), decToQ(B)));
+  const [what, unit, t1, t2] = t === 1 ? ['walks', 'km', 'to school', 'on to the park'] : ['runs', 'km', 'on Monday', 'on Tuesday'];
+  if (t === 1) return mkNum({ lesson: 1, prompt: `${n} walks ${A} km to the library, then ${B} km on to the park. How far is that <b>in total</b> (in km)?`, expr: `${A} + ${B}`, answer: decToQ(ans), ans: ans + ' km', unit: 'km', hint: `Add the two distances. Line up the decimal points.`, working: `<div class="working"><p>${A} + ${B}</p>${colCalcWorking('+', A, B)}</div>` });
+  return mkNum({ lesson: 1, prompt: `A bag of apples weighs ${A} kg and a bag of pears weighs ${B} kg. What is the <b>total mass</b> in kg?`, expr: `${A} + ${B}`, answer: decToQ(ans), ans: ans + ' kg', unit: 'kg', hint: `Add the masses. Line up the decimal points.`, working: `<div class="working"><p>${A} + ${B}</p>${colCalcWorking('+', A, B)}</div>` });
+}
+function gWordSub() {
+  const n = pick(NAMES); const t = ri(0, 2);
+  if (t === 0) {
+    const note = pick(['10', '20', '5']); const price = fmtScaled(ri(Math.round(+note * 100 * 0.2), Math.round(+note * 100 * 0.95)), 2);
+    const ans = decOf(qsub(decToQ(note), decToQ(price)));
+    return mkNum({ lesson: 1, prompt: `${n} pays for a £${price} book with a £${note} note. How much <b>change</b> should ${n} get?`, expr: `${note} - ${price}`, answer: decToQ(ans), ans: '£' + fmtScaled(Math.round(parseFloat(ans) * 100), 2), unit: '£',
+      hint: `Change = what you paid − the price. Write £${note} as ${note}.00 so the pence line up.`, working: `<div class="working"><p>${note} − ${price}  (write ${note} as ${note}.00)</p>${colCalcWorking('-', note, price)}</div>` });
+  }
+  if (t === 1) { const A = rdec(6, 15, 1), B = rdec(1, 5, 2); const ans = decOf(qsub(decToQ(A), decToQ(B))); return mkNum({ lesson: 1, prompt: `A rope is ${A} m long. ${n} cuts off ${B} m. How much rope is <b>left</b> (in metres)?`, expr: `${A} - ${B}`, answer: decToQ(ans), ans: ans + ' m', unit: 'm', hint: `Subtract the piece cut off from the whole rope. Line up the points and fill gaps with zeros.`, working: `<div class="working"><p>${A} − ${B}</p>${colCalcWorking('-', A, B)}</div>` }); }
+  const A = fmtScaled(ri(1250, 1999), 2), B = fmtScaled(ri(1000, 1249), 2); const ans = decOf(qsub(decToQ(A), decToQ(B)));
+  return mkNum({ lesson: 1, prompt: `In a race, ${n} takes ${A} seconds and ${pick(NAMES.filter(x => x !== n))} takes ${B} seconds. How many seconds <b>faster</b> was the winner?`, expr: `${A} - ${B}`, answer: decToQ(ans), ans: ans + ' seconds', unit: 's', hint: `Find the difference: take the smaller time from the bigger time.`, working: `<div class="working"><p>${A} − ${B}</p>${colCalcWorking('-', A, B)}</div>` });
+}
+function gMcAdd() {
+  const A = rdec(1, 9, 1), B = rdec(1, 9, 2); const a = decParts(A), b = decParts(B), m = 2;
+  const S = a.N * 10 + b.N; const mis = a.N + b.N;
+  let opts = [fmtScaled(S, 2), fmtScaled(mis, 2), fmtScaled(S + 10, 2), fmtScaled(S - 10, 2), fmtScaled(S + 100, 2)];
+  opts = [...new Set(opts)].filter(x => +x > 0); const correct = opts[0]; const four = [correct].concat(shuffle(opts.slice(1)).slice(0, 3));
+  return { kind: 'mc', lesson: 1, prompt: `Which is the correct answer to <b>${A} + ${B}</b>?`, expr: `${A} + ${B}`, answer: decToQ(correct), ans: trimDec(correct),
+    choices: shuffle(four).map(o => ({ html: trimDec(o), correct: o === correct })),
+    hint: `Line up the decimal points first: ${A} has ${a.dp} decimal place and ${B} has ${b.dp}, so write ${A} as ${A}0. One tempting wrong answer comes from adding the digits without lining up the points!`,
+    working: `<div class="working"><p>Line up the decimal points:</p>${colCalcWorking('+', A, B)}</div>` };
+}
+
+/* ---------- Lesson 2: multiply decimals ---------- */
+function nz(n) { return n % 10 === 0 ? n + ri(1, 9) : n; }
+function gMul() {
+  const t = ri(0, 4); let a, b;
+  if (t === 0) { a = [nz(ri(12, 99)), 1]; b = [ri(2, 9), 0]; }
+  else if (t === 1) { a = [nz(ri(12, 99)), 1]; b = [nz(ri(12, 99)), 1]; }
+  else if (t === 2) { a = [nz(ri(112, 999)), 2]; b = [ri(2, 9), 1]; }
+  else if (t === 3) { a = [ri(2, 9), 1]; b = [ri(2, 9), 1]; }
+  else { a = [nz(ri(12, 99)), 0]; b = [nz(ri(12, 99)), 2]; }
+  const A = fmtScaled(a[0], a[1]), B = fmtScaled(b[0], b[1]);
+  const ans = decOf(qmul(decToQ(A), decToQ(B)));
+  return mkNum({ lesson: 2, prompt: `Work out <b>${A} × ${B}</b>`, expr: `${A} × ${B}`, answer: decToQ(ans), ans,
+    hint: `Ignore the decimal points and multiply ${a[0]} × ${b[0]}. Then count the decimal places in both numbers (${a[1]} + ${b[1]} = ${a[1] + b[1]}) and put that many in the answer.`,
+    working: mulWorking(A, B) });
+}
+function gMulWord() {
+  const n = pick(NAMES); const t = ri(0, 2);
+  if (t === 0) { const p = fmtScaled(ri(120, 899), 2), k = ri(3, 9); const ans = decOf(qmul(decToQ(p), Q(k))); const item = pick([['cinema ticket', 'cinema tickets'], ['pack of football cards', 'packs of football cards'], ['pizza slice', 'pizza slices'], ['notebook', 'notebooks']]); return mkNum({ lesson: 2, prompt: `One ${item[0]} costs £${p}. How much do <b>${k} ${item[1]}</b> cost?`, expr: `${p} × ${k}`, answer: decToQ(ans), ans: '£' + fmtScaled(Math.round(parseFloat(ans) * 100), 2), unit: '£', hint: `Multiply ${p} × ${k}: ignore the point, multiply ${parseInt(p.replace('.', ''))} × ${k}, then put 2 decimal places in the answer.`, working: mulWorking(p, String(k)) }); }
+  if (t === 1) { const A = fmtScaled(ri(21, 89), 1), B = fmtScaled(ri(21, 59), 1); const ans = decOf(qmul(decToQ(A), decToQ(B))); return mkNum({ lesson: 2, prompt: `${n}'s garden is a rectangle ${A} m long and ${B} m wide. What is its <b>area</b> in m²?`, expr: `${A} × ${B}`, answer: decToQ(ans), ans: ans + ' m²', unit: 'm²', hint: `Area of a rectangle = length × width.`, working: mulWorking(A, B) }); }
+  const per = fmtScaled(ri(6, 49), 1), k = ri(3, 9); const ans = decOf(qmul(decToQ(per), Q(k)));
+  return mkNum({ lesson: 2, prompt: `A bottle holds ${per} cl of juice. How many cl of juice are in <b>${k}</b> bottles?`, expr: `${per} × ${k}`, answer: decToQ(ans), ans: ans + ' cl', unit: 'cl', hint: `Multiply ${per} × ${k}.`, working: mulWorking(per, String(k)) });
+}
+function gMulCount() {
+  const x = ri(11, 29), y = ri(11, 19), P = x * y; const dx = ri(1, 2), dy = ri(0, 2); const X = fmtScaled(x, dx), Y = fmtScaled(y, dy);
+  const ans = decOf(Q(P, pow10(dx + dy)));
+  return mkNum({ lesson: 2, prompt: `You know that <b>${x} × ${y} = ${P}</b>. Use this to work out <b>${X} × ${Y}</b>.`, expr: `${X} × ${Y}`, answer: decToQ(ans), ans,
+    hint: `The digits stay the same (${P}). Count the decimal places in ${X} and ${Y}, then place the point in ${P}.`,
+    working: `<div class="working"><p>The digits are the same as ${x} × ${y} = ${P}.</p><p>${X} has ${dx} decimal place${dx === 1 ? '' : 's'}, ${Y} has ${dy}. Total: ${dx + dy}.</p><p>Put ${dx + dy} decimal place${dx + dy === 1 ? '' : 's'} in ${P}: <b class="ans">${ans}</b></p></div>` });
+}
+function gMcEstimate() {
+  let A, B, P; do { A = rdec(1, 9, 1); B = rdec(1, 9, 1); P = decParts(A).N * decParts(B).N; } while (P % 10 === 0);
+  const opts = [0, 1, 2, 3].map(k => fmtScaled(P, k)); const correct = fmtScaled(P, 2);
+  const est = decOf(qmul(Q(roundWhole(A)), Q(roundWhole(B))));
+  return { kind: 'mc', lesson: 2, prompt: `The digits in the answer to <b>${A} × ${B}</b> are <b>${P}</b>. Make an <b>estimate</b> to decide where the decimal point goes. Which answer is right?`, expr: `${A} × ${B}`, answer: decToQ(correct), ans: correct,
+    choices: shuffle(opts).map(o => ({ html: o, correct: o === correct })),
+    hint: `Round both numbers: ${A} ≈ ${roundWhole(A)} and ${B} ≈ ${roundWhole(B)}, so the answer should be close to ${est}. Which option is closest?`,
+    working: `<div class="working"><p>${A} ≈ ${roundWhole(A)} and ${B} ≈ ${roundWhole(B)}, so ${roundWhole(A)} × ${roundWhole(B)} = <b>${est}</b>.</p><p>Also, ${decParts(A).dp} + ${decParts(B).dp} = 2 decimal places, so ${P} becomes <b class="ans">${correct}</b>.</p></div>` };
+}
+function gPartial() {
+  const aw = ri(1, 5), at = ri(1, 9), bw = ri(1, 5), bt = ri(1, 9); const A = aw + '.' + at, B = bw + '.' + bt;
+  if (Math.random() < 0.5) { const ans = decOf(qmul(Q(at, 10), Q(bt, 10))); return mkNum({ lesson: 2, prompt: `In an area model for <b>${A} × ${B}</b>, the numbers are split into ${aw} + 0.${at} and ${bw} + 0.${bt}. What is the area of the small corner piece, <b>0.${at} × 0.${bt}</b>?`, expr: `0.${at} × 0.${bt}`, answer: decToQ(ans), ans, hint: `${at} × ${bt} = ${at * bt}. Tenths × tenths = hundredths, so there are 2 decimal places.`, working: `<div class="working"><p>${at} × ${bt} = ${at * bt}, and tenths × tenths = hundredths, so 0.${at} × 0.${bt} = <b class="ans">${ans}</b>.</p></div>` + areaWorking(A, B) }); }
+  const ans = decOf(qmul(decToQ(A), decToQ(B)));
+  return mkNum({ lesson: 2, prompt: `Use an area model to work out <b>${A} × ${B}</b>. (Split into ${aw} + 0.${at} and ${bw} + 0.${bt}.)`, expr: `${A} × ${B}`, answer: decToQ(ans), ans, hint: `Work out the four areas: ${aw}×${bw}, 0.${at}×${bw}, ${aw}×0.${bt} and 0.${at}×0.${bt}. Then add them all up.`, working: areaWorking(A, B) + mulWorking(A, B) });
+}
+
+/* ---------- Lesson 3: long division with whole numbers ---------- */
+function divWorking(total, d) { return `<div class="working"><p>Use long division: Divide, Multiply, Subtract, Bring down.</p>${longDivWorking(String(total), d, 'rem')}</div>`; }
+function gDivExact() {
+  const t = ri(0, 2); let d, qt;
+  if (t === 0) { d = ri(3, 9); qt = ri(120, 999); } else if (t === 1) { d = ri(11, 35); qt = ri(21, 280); } else { d = ri(12, 25); qt = ri(100, 380); }
+  const total = d * qt;
+  return mkNum({ lesson: 3, prompt: `Work out <b>${fmtInt(total)} ÷ ${d}</b>`, expr: `${total} ÷ ${d}`, answer: Q(qt), ans: String(qt), input: 'int',
+    hint: `Use long division. Start with the first digits: how many ${d}s fit? Write it above, multiply, subtract, bring down the next digit and repeat. You can check by multiplying your answer by ${d}.`,
+    working: divWorking(total, d) + `<p>Check: ${qt} × ${d} = ${fmtInt(total)} ✓</p>` });
+}
+function gDivRem() {
+  const d = ri(6, 29), qt = ri(12, 190), r = ri(1, d - 1), total = d * qt + r;
+  return { kind: 'qr', lesson: 3, prompt: `Divide <b>${fmtInt(total)} ÷ ${d}</b>. Give the whole-number answer (quotient) and the <b>remainder</b>.`, labels: ['Answer (quotient)', 'Remainder'], qr: [qt, r], expr: `${total} ÷ ${d}`, ans: `${qt} remainder ${r}`,
+    hint: `Do long division. The number left at the end (smaller than ${d}) is the remainder.`, working: divWorking(total, d) + `<p>Check: ${qt} × ${d} + ${r} = ${fmtInt(total)} ✓</p>` };
+}
+function gDivWord() {
+  const n = pick(NAMES), t = ri(0, 2);
+  if (t === 0) { const d = ri(12, 36), qt = ri(18, 150), total = d * qt; const thing = pick([['stickers', 'packs'], ['marbles', 'bags'], ['biscuits', 'boxes'], ['football cards', 'albums']]); return mkNum({ lesson: 3, prompt: `${n} has ${fmtInt(total)} ${thing[0]} to put into ${thing[1]} of ${d}. How many ${thing[1]} can ${n} fill? (nothing is left over)`, expr: `${total} ÷ ${d}`, answer: Q(qt), ans: String(qt), input: 'int', hint: `Divide the total by ${d}: ${fmtInt(total)} ÷ ${d}.`, working: divWorking(total, d) }); }
+  const d = ri(8, 24), qt = ri(25, 180), r = ri(1, d - 1), total = d * qt + r; const thing = pick([['pencils', 'tins'], ['seats', 'rows'], ['sweets', 'party bags']]);
+  return { kind: 'qr', lesson: 3, prompt: `There are ${fmtInt(total)} ${thing[0]} to share into ${thing[1]} of ${d}. How many <b>full ${thing[1]}</b> can be made, and how many ${thing[0]} are <b>left over</b>?`, labels: [`Full ${thing[1]}`, 'Left over'], qr: [qt, r], expr: `${total} ÷ ${d}`, ans: `${qt} full ${thing[1]} and ${r} left over`, hint: `Divide ${fmtInt(total)} by ${d}. The whole-number answer is the number of full ${thing[1]}; the remainder is what is left over.`, working: divWorking(total, d) + `<p>${qt} × ${d} = ${fmtInt(qt * d)}, and ${fmtInt(qt * d)} + ${r} = ${fmtInt(total)} ✓</p>` };
+}
+function gMcCheck() {
+  const d = ri(12, 29), qt = ri(12, 99), total = d * qt;
+  const right = `${qt} × ${d} = ${fmtInt(total)}`; const wrong = [`${qt} + ${d} = ${fmtInt(total)}`, `${fmtInt(total)} × ${d} = ${qt}`, `${fmtInt(total)} − ${d} = ${qt}`];
+  return { kind: 'mc', lesson: 3, prompt: `${fmtInt(total)} ÷ ${d} = ${qt}. Which sum <b>checks</b> this answer?`, expr: null, ans: right,
+    choices: shuffle([{ html: right, correct: true }].concat(wrong.map(w => ({ html: w, correct: false })))),
+    hint: `Division and multiplication are opposites. If ${fmtInt(total)} ÷ ${d} = ${qt}, then ${qt} groups of ${d} should make ${fmtInt(total)}.`,
+    working: `<div class="working"><p>Division is the opposite of multiplication, so multiply the answer by the divisor: ${right}. ✓</p></div>` };
+}
+
+/* ---------- Lesson 4: divide decimals ---------- */
+function decDivWorking(A, d) { return `<div class="working"><p>Long division with a decimal point: keep the point in the answer straight above the point in the number.</p>${longDivWorking(A, d, 'dec')}</div>`; }
+function gDecByWhole() {
+  const d = pick([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]); const dp = ri(1, 2); const qN = nz(ri(12, 489)); const A = trimDec(fmtScaled(qN * d, dp)); const ans = decOf(Q(qN, pow10(dp)));
+  return mkNum({ lesson: 4, prompt: `Work out <b>${A} ÷ ${d}</b>`, expr: `${A} ÷ ${d}`, answer: decToQ(ans), ans,
+    hint: `Do long division, and write the decimal point in the answer straight above the decimal point in ${A}. Check by multiplying by ${d}.`,
+    working: decDivWorking(A, d) });
+}
+function gWholeDec() {
+  const d = pick([2, 4, 5, 8, 20, 25]); let n; do { n = ri(3, 99); } while (n % d === 0); const q = qdiv(Q(n), Q(d)); const ans = decOf(q);
+  return mkNum({ lesson: 4, prompt: `Work out <b>${n} ÷ ${d}</b>. Give your answer as a decimal.`, expr: `${n} ÷ ${d}`, answer: q, ans,
+    hint: `${n} doesn't divide exactly, so write ${n} as ${n}.0, ${n}.00 … and keep dividing. Put the decimal point in the answer above the one you added.`,
+    working: decDivWorking(String(n), d) });
+}
+function decByDec() {
+  const bdp = ri(1, 2); const bN = nz(bdp === 1 ? ri(2, 9) : ri(11, 49)); const kdp = ri(0, 1); const kN = ri(2, 60) * (kdp ? 1 : 1);
+  const B = trimDec(fmtScaled(bN, bdp)); const A = trimDec(fmtScaled(bN * kN, bdp + kdp)); const ans = decOf(Q(kN, pow10(kdp)));
+  return { A, B, ans };
+}
+function gDecByDec() {
+  const { A, B, ans } = decByDec(); const m = decParts(B).dp;
+  return mkNum({ lesson: 4, prompt: `Work out <b>${A} ÷ ${B}</b>`, expr: `${A} ÷ ${B}`, answer: decToQ(ans), ans,
+    hint: `Make the divisor a whole number: multiply <b>both</b> numbers by ${pow10(m)} (slide both decimal points ${m} place${m === 1 ? '' : 's'} to the right). Then divide.`,
+    working: shiftWorking(A, B) });
+}
+function gMcShift() {
+  const { A, B } = decByDec(); const m = decParts(B).dp; const a = decParts(A); const val = qdiv(decToQ(A), decToQ(B));
+  const sh = (s, k) => trimDec(fmtScaled(decParts(s).N * pow10(Math.max(0, k - decParts(s).dp)), Math.max(0, decParts(s).dp - k)));
+  const cands = [[sh(A, m), sh(B, m)], [sh(A, m), B], [A, sh(B, m)], [sh(A, m + 1), sh(B, m)], [sh(A, m), sh(B, m + 1)], [sh(A, m + 1), B]];
+  const right = cands[0]; const wrong = []; const seen = new Set([right.join('÷')]);
+  for (const c of cands.slice(1)) { const key = c.join('÷'); const v = qdiv(decToQ(c[0]), decToQ(c[1])); if (!qeq(v, val) && !seen.has(key)) { wrong.push(c); seen.add(key); } }
+  const four = [right].concat(wrong.slice(0, 3));
+  return { kind: 'mc', lesson: 4, prompt: `To work out <b>${A} ÷ ${B}</b>, you can make the divisor a whole number. Which division has the <b>same answer</b>?`, expr: `${A} ÷ ${B}`, answer: val, ans: `${right[0]} ÷ ${right[1]}`,
+    choices: shuffle(four).map(c => ({ html: `${c[0]} ÷ ${c[1]}`, correct: c === right })),
+    hint: `Whatever you do to one number you must do to the <b>other</b> too. Multiply both by ${pow10(m)}.`,
+    working: `<div class="working"><p>Multiply <b>both</b> numbers by ${pow10(m)}: ${A} → ${right[0]} and ${B} → ${right[1]}.</p><p>So ${A} ÷ ${B} = ${right[0]} ÷ ${right[1]} = <b class="ans">${decOf(val)}</b>.</p></div>` };
+}
+function gDecWord() {
+  const n = pick(NAMES), t = ri(0, 2);
+  if (t === 0) { const d = ri(3, 8), per = ri(105, 899), tot = fmtScaled(per * d, 2); return mkNum({ lesson: 4, prompt: `${n} and friends share a £${tot} bill equally between ${d} people. How much does <b>each person</b> pay?`, expr: `${tot} ÷ ${d}`, answer: Q(per, 100), ans: '£' + fmtScaled(per, 2), unit: '£', hint: `Divide ${tot} by ${d} using long division. Keep the decimal point lined up.`, working: decDivWorking(tot, d) }); }
+  if (t === 1) { const p = pick(['0.2', '0.25', '0.4', '0.5', '0.15', '0.75', '0.8', '1.5']); const k = ri(3, 24); const tot = trimDec(fmtScaled(decParts(p).N * k, decParts(p).dp)); return mkNum({ lesson: 4, prompt: `${n} cuts a ${tot} m ribbon into pieces that are ${p} m long. How many pieces can ${n} cut?`, expr: `${tot} ÷ ${p}`, answer: Q(k), ans: String(k), input: 'int', hint: `How many ${p}s fit in ${tot}? Work out ${tot} ÷ ${p}: multiply both numbers by ${pow10(decParts(p).dp)} to make the divisor whole.`, working: shiftWorking(tot, p) }); }
+  const total = ri(5, 19), d = pick([4, 8, 5]); let ok = total; while (ok % d === 0) ok++; const q = qdiv(Q(ok), Q(d));
+  return mkNum({ lesson: 4, prompt: `A ${ok} m length of rope is cut into ${d} equal pieces. How long is <b>each piece</b> (in metres)?`, expr: `${ok} ÷ ${d}`, answer: q, ans: decOf(q) + ' m', unit: 'm', hint: `${ok} ÷ ${d} doesn't come out exactly in whole numbers. Add a decimal point and zeros: ${ok}.00 ÷ ${d}.`, working: decDivWorking(String(ok), d) });
+}
+
+/* ---------- Lesson 5: fractions ÷ fractions ---------- */
+const FD = [2, 3, 4, 5, 6, 8, 10, 12];
+function pickFracPair() {
+  let b, d, a, c, k = 0;
+  do { b = pick(FD); d = pick(FD); a = ri(1, b - 1); c = ri(1, d - 1); k++; } while (((b === 2 && d === 2) || lcm(b, d) > 24) && k < 40);
+  return [a, b, c, d];
+}
+function fracPrompt(Atxt, Btxt) { return `Work out <b>${Atxt} ÷ ${Btxt}</b>. Give your answer as a fraction or a mixed number.`; }
+function fracWork(Astr, Bstr, Aq, Bq) { return kcfWorking(Astr, Bstr) + barStatic(Aq, Bq); }
+function gFracDiv() {
+  const [a, b, c, d] = pickFracPair(); const A = Q(a, b), B = Q(c, d), res = qdiv(A, B);
+  return mkNum({ lesson: 5, input: 'fraction', prompt: `Work out <b>${fr(a, b)} ÷ ${fr(c, d)}</b>. Give your answer as a fraction or a mixed number.`, expr: `${a}/${b} ÷ ${c}/${d}`, answer: res, ans: qFull(res),
+    hint: `<b>Keep</b> ${fr(a, b)}, <b>change</b> ÷ to ×, <b>flip</b> ${fr(c, d)} to ${fr(d, c)}. Then multiply the tops and the bottoms, and simplify.`, working: fracWork(`${a}/${b}`, `${c}/${d}`, A, B) });
+}
+function gWholeByFrac() {
+  const n = ri(2, 6); const unit = Math.random() < 0.55; let c, d; if (unit) { c = 1; d = pick([2, 3, 4, 5, 6, 8]); } else { d = pick([4, 5, 6, 8]); c = ri(2, d - 1); }
+  const B = Q(c, d), res = qdiv(Q(n), B);
+  return mkNum({ lesson: 5, input: 'fraction', prompt: unit ? `How many <b>${fr(1, d)}s</b> are there in <b>${n}</b>? (Work out <b>${n} ÷ ${fr(1, d)}</b>)` : `Work out <b>${n} ÷ ${fr(c, d)}</b>. Give your answer as a fraction or a mixed number if needed.`, expr: `${n} ÷ ${c}/${d}`, answer: res, ans: qFull(res),
+    hint: unit ? `Each whole has ${d} pieces of size ${fr(1, d)}. So ${n} wholes have ${n} × ${d} pieces. (That's the same as keep-change-flip: ${n} × ${d}.)` : `Write ${n} as ${fr(n, 1)}. Keep it, change ÷ to ×, flip ${fr(c, d)} to ${fr(d, c)}, then multiply and simplify.`,
+    working: fracWork(String(n), `${c}/${d}`, Q(n), B) });
+}
+function gFracByWhole() {
+  const b = pick([2, 3, 4, 5, 6]); const a = ri(1, b - 1); const n = ri(2, 5); const A = Q(a, b), res = qdiv(A, Q(n));
+  return mkNum({ lesson: 5, input: 'fraction', prompt: `Work out <b>${fr(a, b)} ÷ ${n}</b>. (Think: sharing ${fr(a, b)} equally between ${n}.)`, expr: `${a}/${b} ÷ ${n}`, answer: res, ans: qFull(res),
+    hint: `Write ${n} as ${fr(n, 1)}. Keep ${fr(a, b)}, change ÷ to ×, flip ${fr(n, 1)} to ${fr(1, n)}. Multiply and simplify.`, working: fracWork(`${a}/${b}`, String(n), A, Q(n)) });
+}
+function gRecip() {
+  if (Math.random() < 0.3) { const n = ri(2, 12); return mkNum({ lesson: 5, input: 'fraction', prompt: `What is the <b>reciprocal</b> of <b>${n}</b>? (the number you get by flipping it upside down)`, expr: `1/${n}`, answer: Q(1, n), ans: fr(1, n), hint: `Write ${n} as ${fr(n, 1)}, then flip it.`, working: `<div class="working"><p>${n} = ${fr(n, 1)}. Flip it: <b class="ans">${fr(1, n)}</b>.</p></div>` }); }
+  const d = ri(2, 12); const c = ri(1, 12); if (c === d) return gRecip(); const q = Q(c, d);
+  return mkNum({ lesson: 5, input: 'fraction', prompt: `What is the <b>reciprocal</b> of ${fr(c, d)}? (flip it upside down)`, expr: `${q.d}/${q.n}`, answer: Q(q.d, q.n), ans: qFull(Q(q.d, q.n)), hint: `Swap the top number and the bottom number.`, working: `<div class="working"><p>${fr(c, d)} flipped is <b class="ans">${fr(d, c)}</b>${gcd(c, d) > 1 ? ` (which simplifies to ${fr(q.d, q.n)})` : ''}.</p></div>` });
+}
+function gFracMC() {
+  let a, b, c, d, opts, k = 0;
+  do { [a, b, c, d] = pickFracPair(); const vs = [qmul(Q(a, b), Q(d, c)), qmul(Q(a, b), Q(c, d)), qmul(Q(b, a), Q(c, d)), qmul(Q(b, a), Q(d, c))]; var ok = vs.every((x, i) => vs.every((y, j) => i === j || !qeq(x, y))); k++; } while (!ok && k < 50);
+  const mk = (n1, d1, n2, d2) => `${fr(n1, d1)} × ${fr(n2, d2)}`;
+  const o = [{ html: mk(a, b, d, c), correct: true }, { html: mk(a, b, c, d), correct: false }, { html: mk(b, a, c, d), correct: false }, { html: mk(b, a, d, c), correct: false }];
+  const res = qdiv(Q(a, b), Q(c, d));
+  return { kind: 'mc', lesson: 5, prompt: `Which multiplication gives the <b>same answer</b> as ${fr(a, b)} ÷ ${fr(c, d)}?`, expr: `${a}/${b} ÷ ${c}/${d}`, answer: res, ans: mk(a, b, d, c), choices: shuffle(o),
+    hint: `Keep the first fraction, change ÷ to ×, and flip only the <b>second</b> fraction.`, working: `<div class="working"><p>Keep ${fr(a, b)}, change ÷ to ×, flip ${fr(c, d)} to ${fr(d, c)}:</p><p><b>${mk(a, b, d, c)}</b></p></div>` };
+}
+function gPicGroups() {
+  for (let k = 0; k < 200; k++) {
+    const L = pick([4, 6, 8, 10, 12]); const divs = []; for (let i = 2; i <= L; i++) if (L % i === 0) divs.push(i);
+    const b = pick(divs), d = pick(divs); if (b < 3) continue; const a = ri(1, b - 1), c = ri(1, d - 1 || 1); if (d < 2 || c / d >= a / b) continue;
+    const A = Q(a, b), B = Q(c, d), res = qdiv(A, B); const info = barInfo(A, B); if (!info) continue;
+    const picture = barsSVG(info, A, B, 2);
+    return mkNum({ lesson: 5, input: 'fraction', prompt: `The bar is cut into equal pieces and ${fr(a, b)} of it is shaded. How many <b>${fr(c, d)}s</b> fit into ${fr(a, b)}? Use the picture to help.<div class="stage" style="min-height:0">${picture}</div>`, expr: `${a}/${b} ÷ ${c}/${d}`, answer: res, ans: qFull(res),
+      hint: `Each small piece is ${fr(1, info.L)} of the bar. ${fr(a, b)} = ${fr(info.X, info.L)} and ${fr(c, d)} = ${fr(info.y, info.L)}. So how many groups of ${info.y} fit into ${info.X}?`, working: fracWork(`${a}/${b}`, `${c}/${d}`, A, B) });
+  }
+  return gFracDiv();
+}
+
+/* ---------- Lesson 6: mixed numbers & word problems ---------- */
+function randMixed() { const d = pick([2, 3, 4, 5, 6, 8]); return { w: ri(1, 3), n: ri(1, d - 1), d }; }
+const mixStr = m => `${m.w} ${m.n}/${m.d}`;
+const mixQ = m => Q(m.w * m.d + m.n, m.d);
+const mixH = m => mixedH(m.w, m.n, m.d);
+function gMixedDiv() {
+  const t = ri(0, 3); const M = randMixed(); let Astr, Ahtml, Bstr, Bhtml, Aq, Bq;
+  const prop = () => { const d = pick([2, 3, 4, 5, 6, 8]); return { n: ri(1, d - 1), d }; };
+  if (t === 0) { const p = prop(); Astr = mixStr(M); Ahtml = mixH(M); Bstr = `${p.n}/${p.d}`; Bhtml = fr(p.n, p.d); Aq = mixQ(M); Bq = Q(p.n, p.d); }
+  else if (t === 1) { const M2 = randMixed(); Astr = mixStr(M); Ahtml = mixH(M); Bstr = mixStr(M2); Bhtml = mixH(M2); Aq = mixQ(M); Bq = mixQ(M2); }
+  else if (t === 2) { const p = prop(); Astr = `${p.n}/${p.d}`; Ahtml = fr(p.n, p.d); Bstr = mixStr(M); Bhtml = mixH(M); Aq = Q(p.n, p.d); Bq = mixQ(M); }
+  else { const n = ri(2, 4); Astr = mixStr(M); Ahtml = mixH(M); Bstr = String(n); Bhtml = String(n); Aq = mixQ(M); Bq = Q(n); }
+  const res = qdiv(Aq, Bq);
+  return mkNum({ lesson: 6, input: 'fraction', prompt: `Work out <b>${Ahtml} ÷ ${Bhtml}</b>. Give your answer as a fraction or a mixed number.`, expr: `${Astr} ÷ ${Bstr}`, answer: res, ans: qFull(res),
+    hint: `First turn any mixed numbers into <b>improper fractions</b> (and write whole numbers over 1). Then keep – change – flip, multiply, and simplify.`, working: kcfWorking(Astr, Bstr) });
+}
+function gConvert() {
+  if (Math.random() < 0.5) { const M = randMixed(); const imp = mixQ(M); return mkNum({ lesson: 6, input: 'fraction', form: 'improper', prompt: `Write <b>${mixH(M)}</b> as an <b>improper fraction</b> (like 7/4).`, expr: `${mixStr(M)}`, answer: imp, ans: fr(imp.n, imp.d),
+    hint: `Multiply the whole number by the denominator, then add the numerator: ${M.w} × ${M.d} + ${M.n}. Keep the same denominator.`, working: `<div class="working"><p>${mixH(M)} = (${M.w} × ${M.d} + ${M.n}) / ${M.d} = <b class="ans">${fr(M.w * M.d + M.n, M.d)}</b></p></div>` }); }
+  const M = randMixed(); const n = M.w * M.d + M.n;
+  return mkNum({ lesson: 6, input: 'fraction', form: 'mixed', prompt: `Write <b>${fr(n, M.d)}</b> as a <b>mixed number</b> (like 1 3/4).`, expr: `${n}/${M.d}`, answer: Q(n, M.d), ans: mixH(M),
+    hint: `How many whole ${M.d}s fit in ${n}? ${n} ÷ ${M.d} = ${M.w} remainder ${M.n}. The remainder is the numerator of the fraction part.`, working: `<div class="working"><p>${n} ÷ ${M.d} = ${M.w} remainder ${M.n}, so ${fr(n, M.d)} = <b class="ans">${mixH(M)}</b></p></div>` });
+}
+function gFracWord() {
+  const n = pick(NAMES), t = ri(0, 5);
+  let prompt, Astr, Bstr, Aq, Bq, unit = '', extra = '';
+  const prop = () => { const d = pick([2, 3, 4, 5, 6, 8]); return { n: ri(1, d - 1), d }; };
+  if (t === 0) { const A = { n: 3, d: 4 }, c = pick([[1, 8], [1, 2], [3, 8], [1, 4]]); Astr = '3/4'; Bstr = c.join('/'); Aq = Q(3, 4); Bq = Q(c[0], c[1]); prompt = `${n} has a ribbon that is ${fr(3, 4)} of a metre long. ${n} cuts it into pieces that are ${fr(c[0], c[1])} of a metre long. How many pieces can ${n} cut?`; }
+  else if (t === 1) { const M = randMixed(); const p = prop(); Astr = mixStr(M); Bstr = `${p.n}/${p.d}`; Aq = mixQ(M); Bq = Q(p.n, p.d); prompt = `${n} has ${mixH(M)} kg of flour. Each batch of biscuits needs ${fr(p.n, p.d)} kg. How many batches can ${n} make? (Give a fraction or mixed number; part of a batch counts.)`; }
+  else if (t === 2) { const b = pick([3, 4, 5, 6, 8]); const a = ri(1, b - 1); const k = ri(2, 4); Astr = `${a}/${b}`; Bstr = String(k); Aq = Q(a, b); Bq = Q(k); prompt = `${fr(a, b)} of a pizza is left. ${n} shares it equally between ${k} people. What fraction of the whole pizza does <b>each person</b> get?`; }
+  else if (t === 3) { const k = ri(2, 6); const d = pick([2, 3, 4, 5]); Astr = String(k); Bstr = `1/${d}`; Aq = Q(k); Bq = Q(1, d); prompt = `A cake recipe uses ${fr(1, d)} of a cup of sugar for each cake. ${n} has ${k} cups of sugar. How many cakes can ${n} make?`; }
+  else if (t === 4) { const M = { w: ri(2, 4), n: 1, d: 2 }; const p = pick([[1, 4], [3, 4], [1, 2]]); Astr = mixStr(M); Bstr = p.join('/'); Aq = mixQ(M); Bq = Q(p[0], p[1]); prompt = `A lesson lasts ${fr(p[0], p[1])} of an hour. How many lessons fit into ${mixH(M)} hours?`; }
+  else { const p = prop(), q = prop(); if (p.n === q.n && p.d === q.d) return gFracWord(); Astr = `${p.n}/${p.d}`; Bstr = `${q.n}/${q.d}`; Aq = Q(p.n, p.d); Bq = Q(q.n, q.d); prompt = `A tank has ${fr(p.n, p.d)} of a litre of paint. Each small pot takes ${fr(q.n, q.d)} of a litre. How many pots can be filled? (part of a pot counts)`; }
+  const res = qdiv(Aq, Bq);
+  return mkNum({ lesson: 6, input: 'fraction', prompt: prompt, expr: `${Astr} ÷ ${Bstr}`, answer: res, ans: qFull(res),
+    hint: `Which sum is it? You are asking "how many groups of the smaller amount fit into the bigger amount?", so it is <b>${Astr} ÷ ${Bstr}</b>. Use keep – change – flip.`, working: kcfWorking(Astr, Bstr) });
+}
+
+/* ===== lesson table ===== */
+const LESSON_GENS = {
+  1: [gAdd, gSub, gWordAdd, gWordSub, gMcAdd, gAdd, gSub],
+  2: [gMul, gMul, gMulWord, gMulCount, gMcEstimate, gPartial],
+  3: [gDivExact, gDivExact, gDivRem, gDivWord, gMcCheck, gDivWord],
+  4: [gDecByWhole, gWholeDec, gDecByDec, gDecByDec, gMcShift, gDecWord],
+  5: [gFracDiv, gFracDiv, gWholeByFrac, gFracByWhole, gRecip, gFracMC, gPicGroups],
+  6: [gMixedDiv, gMixedDiv, gConvert, gFracWord, gFracWord]
+};
+const QUIZ_PLAN = [gAdd, gMcAdd, gWordSub, gMul, gMcEstimate, gMulWord, gDivExact, gDivRem, gDecByWhole, gMcShift, gDecByDec, gFracDiv, gFracMC, gMixedDiv, gFracWord];
+
+/* ===== answer checking ===== */
+function checkAnswer(q, input) {
+  if (q.kind === 'mc') { const i = input; if (i == null || i < 0) return { status: 'empty' }; return { status: q.choices[i].correct ? 'ok' : 'wrong' }; }
+  if (q.kind === 'qr') {
+    const a = String(input[0]).trim(), b = String(input[1]).trim(); if (!a || !b) return { status: 'empty' };
+    if (!/^\d+$/.test(a.replace(/,/g, '')) || !/^\d+$/.test(b.replace(/,/g, ''))) return { status: 'invalid', msg: 'Type whole numbers in both boxes.' };
+    return { status: (+a.replace(/,/g, '') === q.qr[0] && +b.replace(/,/g, '') === q.qr[1]) ? 'ok' : 'wrong' };
+  }
+  if (!String(input).trim()) return { status: 'empty' };
+  const info = parseInfo(input);
+  if (!info) return { status: 'invalid', msg: 'I couldn\'t read that. Type a number like 3.5, a fraction like 3/4 or a mixed number like 1 1/2.' };
+  if (q.form === 'improper') { if (info.form !== 'frac') return { status: 'wrong', note: 'Give it as an improper fraction like 7/4.' }; if (!(info.n > info.d)) return { status: 'wrong' }; return { status: qeq(info.q, q.answer) ? 'ok' : 'wrong' }; }
+  if (q.form === 'mixed') { if (info.form !== 'mixed') return { status: 'wrong', note: 'Give it as a mixed number like 1 3/4.' }; return { status: qeq(info.q, q.answer) ? 'ok' : 'wrong' }; }
+  if (qeq(info.q, q.answer)) return { status: 'ok', note: info.form === 'frac' && info.reducible ? `Correct! You can simplify ${info.n}/${info.d} to ${qPlain(info.q)} as well.` : '' };
+  return { status: 'wrong' };
+}
+
+/* ===== place value chart animation ===== */
+function placeChartSteps(A) {
+  const [ip, fp = ''] = A.split('.'); const digs = []; ip.split('').forEach((c, i) => digs.push({ c, pos: ip.length - 1 - i })); fp.split('').forEach((c, i) => digs.push({ c, pos: -(i + 1) }));
+  const table = hi => `<table class="cc" style="font-size:1.4rem;border-spacing:0"><tr class="cr">${digs.map((d, i) => `${i === ip.length ? '<td></td>' : ''}<td class="${hi === i ? 'hl' : ''}" style="font-size:.8rem;height:34px;width:78px;color:var(--purple)">${placeName(d.pos)}</td>`).join('')}</tr><tr>${digs.map((d, i) => `${i === ip.length ? '<td style="font-size:2.2rem;color:var(--red)">.</td>' : ''}<td class="${hi === i ? 'hl' : ''}" style="font-size:2.2rem;width:78px">${d.c}</td>`).join('')}</tr></table>`;
+  const steps = [{ note: `Every digit has a <b>place value</b>. The decimal point separates the whole numbers from the parts. Let's look at <b>${A}</b>.`, html: table(-1) }];
+  digs.forEach((d, i) => { const v = qToDec(Q(+d.c * (d.pos >= 0 ? pow10(d.pos) : 1), d.pos < 0 ? pow10(-d.pos) : 1)); steps.push({ note: `The <b>${d.c}</b> is in the <b>${placeName(d.pos)}</b> place, so it is worth <b>${v}</b>.${d.pos < 0 ? ' Each place to the right of the point is 10 times smaller.' : ''}`, html: table(i) }); });
+  steps.push({ note: `That's why we <b>line up the decimal points</b> when adding and subtracting: it puts tenths with tenths and hundredths with hundredths, so we only ever add digits of the same value.`, html: table(-1) });
+  return { steps };
+}
+
+/* ===== lesson content ===== */
+const decRe = /^\d{1,4}(\.\d{1,3})?$/;
+const LESSONS = [
+  { id: 1, emoji: '➕', title: 'Adding & subtracting decimals', blurb: 'Line up the decimal points, then add or subtract column by column.',
+    ideas: ['Digits to the right of the decimal point are <b>parts of a whole</b>: tenths, hundredths, thousandths.', 'Always <b>line up the decimal points</b> so that digits with the same place value are in the same column.', 'Fill any gaps with <b>zeros</b>. 3.7 and 3.70 are the same number.', 'Add or subtract from the <b>right</b>, carrying or borrowing just like with whole numbers. Bring the point straight down.', '<b>Estimate</b> first (round to whole numbers) to check your answer is sensible.'],
+    anims: () => [
+      { title: '1. Place value in a decimal', intro: 'Every digit has a value, depending on where it sits.', fields: [{ id: 'a', label: 'Number', value: '24.63' }], random() { return { a: rdec(1, 99, ri(1, 3)) }; }, build(v) { if (!decRe.test(v.a)) return { error: 'Type a number like 24.63 (up to 3 decimal places).' }; return placeChartSteps(v.a); } },
+      { title: '2. Column addition & subtraction', intro: 'Press Next to step through. Then try your own numbers!', fields: [{ id: 'a', label: 'First', value: '12.45' }, { id: 'op', label: '', type: 'select', options: ['+', '−'], value: '+' }, { id: 'b', label: 'Second', value: '3.7' }],
+        random() { const sub = Math.random() < .5; if (sub) { const [A, B] = bigSmall(99); return { a: A, op: '−', b: B }; } return { a: rdec(1, 99, ri(1, 3)), op: '+', b: rdec(0, 99, ri(0, 3)) || '2' }; },
+        build(v) { if (!decRe.test(v.a) || !decRe.test(v.b)) return { error: 'Use numbers like 12.45 (up to 4 digits and 3 decimal places).' }; const op = v.op === '+' ? '+' : '-'; if (op === '-' && qsub(decToQ(v.a), decToQ(v.b)).n <= 0) return { error: 'For subtraction the first number must be bigger than the second.' }; return colCalc(op, v.a, v.b); } }],
+    example: { title: 'Shopping and change', problem: 'Pavitro buys a notebook for £4.75 and a pen for £1.60. He pays with a £10 note. How much change does he get?',
+      steps: ['<b>Step 1: find the total.</b> Add £4.75 + £1.60. Line up the points: <br><code>&nbsp;4.75<br>+1.60<br>―――<br>&nbsp;6.35</code> (5+0=5, 7+6=13 → write 3 carry 1, 4+1+1=6).', '<b>Step 2: take the total from £10.</b> Write £10 as 10.00 so the pence line up: 10.00 − 6.35 = <b>3.65</b>.', '<b>Step 3: check.</b> 6.35 + 3.65 = 10.00 ✓. Estimate: 6 + 4 = 10 ✓.', '<b>Answer: Pavitro gets £3.65 change.</b>'] } },
+  { id: 2, emoji: '✖️', title: 'Multiplying decimals', blurb: 'Ignore the points, multiply, then count the decimal places.',
+    ideas: ['<b>Estimate first</b> by rounding. This tells you roughly how big the answer should be.', '<b>Ignore the decimal points</b> and multiply the numbers like whole numbers.', '<b>Count the decimal places</b> in both numbers. The answer needs that many in total.', 'An <b>area model</b> splits each number into a whole part and a decimal part, then adds four smaller rectangles.', 'Tenths × tenths = hundredths. That is why 0.3 × 0.4 = 0.12.'],
+    anims: () => [
+      { title: '1. Count the decimal places', intro: 'Estimate, multiply, then slide the point.', fields: [{ id: 'a', label: 'First', value: '3.2' }, { id: 'b', label: 'Second', value: '0.4' }], random() { return { a: rdec(0, 9, ri(1, 2)), b: rdec(0, 9, 1) }; },
+        build(v) { if (!decRe.test(v.a) || !decRe.test(v.b) || decToQ(v.a).n === 0 || decToQ(v.b).n === 0) return { error: 'Use non-zero numbers like 3.2 and 0.4.' }; if (decParts(v.a).N * decParts(v.b).N > 99999999) return { error: 'Try smaller numbers.' }; return mulSteps(v.a, v.b); } },
+      { title: '2. The area model', intro: 'Use one-digit decimals like 1.3 and 2.4.', fields: [{ id: 'a', label: 'Width', value: '1.3' }, { id: 'b', label: 'Height', value: '2.4' }], random() { return { a: ri(1, 5) + '.' + ri(1, 9), b: ri(1, 5) + '.' + ri(1, 9) }; }, build(v) { return areaSteps(v.a, v.b); } }],
+    example: { title: 'Football cards', problem: 'A pack of football cards costs £2.35. How much do 4 packs cost?', steps: ['<b>Estimate:</b> £2.35 is about £2, and 2 × 4 = 8, so the answer should be a bit more than £8.', '<b>Ignore the point:</b> 235 × 4 = 940.', '<b>Count decimal places:</b> 2.35 has 2 and 4 has 0, so the answer has 2 decimal places: 9.40.', '<b>Answer: 4 packs cost £9.40.</b> It is close to our estimate ✓.'] } },
+  { id: 3, emoji: '➗', title: 'Dividing whole numbers (long division)', blurb: 'Divide, Multiply, Subtract, Bring down – and repeat!',
+    ideas: ['Long division works in a loop: <b>D</b>ivide, <b>M</b>ultiply, <b>S</b>ubtract, <b>B</b>ring down. (Dad, Mum, Sister, Brother!)', 'Start with the first digits that make a number at least as big as the divisor.', 'Each time, find the biggest multiple of the divisor that fits. Write the count above.', 'If there is something left at the end that is smaller than the divisor, that is the <b>remainder</b>.', 'Check by multiplying: <b>answer × divisor (+ remainder) = the number you started with</b>.'],
+    anims: () => [{ title: 'Long division, step by step', intro: 'Press Play, or step through at your own speed.', fields: [{ id: 'n', label: 'Number', value: '1092' }, { id: 'd', label: '÷', value: '14' }],
+      random() { const d = ri(3, 25); return { n: String(d * ri(12, 120) + (Math.random() < .4 ? ri(1, d - 1) : 0)), d: String(d) }; },
+      build(v) { if (!/^\d{1,5}$/.test(v.n) || !/^\d{1,2}$/.test(v.d) || +v.d < 2) return { error: 'Type a whole number (up to 5 digits) and a divisor from 2 to 99.' }; return longDiv(String(+v.n), +v.d, 'rem'); } }],
+    example: { title: 'Sticker packs', problem: 'A shop has 1,092 stickers. They are put into packs of 14. How many packs can be made?', steps: ['<b>Divide:</b> 14 doesn\'t fit into 1, so look at 10 – still too small – then 109. 14 × 7 = 98, so write 7.', '<b>Subtract:</b> 109 − 98 = 11. <b>Bring down</b> the 2 to make 112.', '14 × 8 = 112, so write 8 above. 112 − 112 = 0. Nothing left over!', '<b>Answer: 78 packs.</b> Check: 78 × 14 = 1,092 ✓.'] } },
+  { id: 4, emoji: '🔢', title: 'Dividing decimals', blurb: 'Long division with a decimal point, and shifting the point to divide by a decimal.',
+    ideas: ['Dividing a decimal by a whole number: do <b>long division</b> and put the decimal point in the answer <b>straight above</b> the point in the number.', 'If it doesn\'t divide exactly, add a decimal point and <b>zeros</b> (7 = 7.00) and keep going.', 'To divide by a decimal, make the divisor a <b>whole number</b>: multiply <b>both</b> numbers by 10, 100… (slide both points to the right).', 'It is fair because multiplying both numbers by the same amount <b>doesn\'t change the answer</b>: 4.5 ÷ 0.15 = 450 ÷ 15 = 30.', 'Check: <b>answer × divisor = number you started with</b>.'],
+    anims: () => [
+      { title: '1. Long division with decimals', intro: 'Watch the decimal point and the extra zeros.', fields: [{ id: 'n', label: 'Number', value: '12.6' }, { id: 'd', label: '÷', value: '4' }], random() { const d = pick([2, 4, 5, 8, 3, 6]); return { n: (Math.random() < .5 && d !== 3 && d !== 6) ? String(ri(3, 60)) : trimDec(fmtScaled(ri(12, 400) * d, 1)), d: String(d) }; },
+        build(v) { if (!/^\d{1,3}(\.\d{1,2})?$/.test(v.n) || !/^\d{1,2}$/.test(v.d) || +v.d < 2) return { error: 'Type a number like 12.6 and a whole-number divisor from 2 to 99.' }; return longDiv(trimDec(v.n), +v.d, 'dec'); } },
+      { title: '2. Dividing by a decimal: slide the points', intro: 'Make the divisor a whole number.', fields: [{ id: 'a', label: 'Number', value: '4.5' }, { id: 'b', label: '÷', value: '0.15' }], random() { const r = decByDec(); return { a: r.A, b: r.B }; },
+        build(v) { if (!/^\d{1,3}(\.\d{1,3})?$/.test(v.a) || !/^0?\.?\d{0,3}$|^\d{1,3}\.\d{1,2}$/.test(v.b) || v.b === '' || decToQ(v.b).n === 0) return { error: 'Type a number like 4.5 and a decimal divisor like 0.15.' }; return shiftSteps(trimDec(v.a), trimDec(v.b.startsWith('.') ? '0' + v.b : v.b)); } }],
+    example: { title: 'Cutting rope', problem: 'A 7.5 m rope is cut into pieces that are 0.25 m long. How many pieces?', steps: ['We need <b>7.5 ÷ 0.25</b>. The divisor has 2 decimal places, so multiply both numbers by <b>100</b>.', '7.5 × 100 = 750 and 0.25 × 100 = 25. So 7.5 ÷ 0.25 = <b>750 ÷ 25</b>.', '750 ÷ 25 = 30. (25 × 30 = 750 ✓)', '<b>Answer: 30 pieces.</b> Estimate: 7.5 m in quarter-metre pieces → 4 per metre → about 30 ✓.'] } },
+  { id: 5, emoji: '🍕', title: 'Dividing fractions by fractions', blurb: 'How many groups fit? Then use keep – change – flip.',
+    ideas: ['Dividing by a fraction asks <b>"how many of these fit into that?"</b> For example 3 ÷ ¼ asks how many quarters fit in 3 wholes.', 'Cut both fractions into the <b>same size pieces</b>, then count groups: it is like dividing whole numbers.', 'The shortcut: <b>Keep</b> the first fraction, <b>Change</b> ÷ to ×, <b>Flip</b> the second fraction (use its <b>reciprocal</b>).', 'Why does it work? There are 2 halves in every whole, so ÷ ½ is the same as × 2.', 'Always <b>simplify</b>, and write improper fractions as mixed numbers if you like.'],
+    anims: () => [
+      { title: '1. Picture it: how many groups?', intro: 'Use fractions like 3/4 and 1/8 (or whole numbers). Small denominators draw best.', fields: [{ id: 'a', label: 'Number', value: '3/4' }, { id: 'b', label: '÷', value: '1/8' }], random() { const [a, b, c, d] = pickFracPair(); return { a: `${a}/${b}`, b: `${c}/${d}` }; },
+        build(v) { const A = parseOperand(v.a), B = parseOperand(v.b); if (!A || !B || A.kind === 'mixed' || B.kind === 'mixed') return { error: 'Type fractions like 3/4, or whole numbers (no mixed numbers here).' }; const s = barSteps(A.q, B.q, opH(A), opH(B)); if (!s) return { error: 'That one is too big to draw. Try smaller denominators (lowest common multiple of 24 or less).' }; return { steps: s }; } },
+      { title: '2. Keep – Change – Flip', intro: 'The shortcut that always works.', fields: [{ id: 'a', label: 'Number', value: '3/4' }, { id: 'b', label: '÷', value: '1/8' }], random() { const [a, b, c, d] = pickFracPair(); return { a: `${a}/${b}`, b: `${c}/${d}` }; }, build(v) { return kcfSteps(v.a, v.b); } }],
+    example: { title: 'Sandwiches', problem: '¾ of a loaf is left. Each sandwich uses ⅛ of a loaf. How many sandwiches can be made?', steps: ['We want to know how many ⅛s fit into ¾, so work out <b>¾ ÷ ⅛</b>.', '<b>Keep</b> ¾, <b>change</b> ÷ to ×, <b>flip</b> ⅛ to 8/1: ¾ × 8/1.', 'Multiply tops and bottoms: (3 × 8) / (4 × 1) = 24/4.', '24/4 = 6. <b>Answer: 6 sandwiches.</b> Picture check: ¾ = 6/8, and there are six ⅛s in 6/8 ✓.'] } },
+  { id: 6, emoji: '🥣', title: 'Mixed numbers & fraction word problems', blurb: 'Turn mixed numbers into improper fractions, then solve real problems.',
+    ideas: ['A <b>mixed number</b> like 2½ has a whole part and a fraction part. To divide, first turn it into an <b>improper fraction</b>: (2 × 2 + 1) / 2 = 5/2.', 'Write <b>whole numbers</b> over 1 (3 = 3/1) so you can flip them.', 'Then <b>keep – change – flip</b>, multiply and simplify. Write the answer as a mixed number if it is bigger than 1.', 'In word problems ask: <b>"how many groups of the small amount fit into the big amount?"</b> That is a division.', 'Think about the answer: sometimes part of a group counts (3⅓ batches) and sometimes only full groups do.'],
+    anims: () => [{ title: 'Dividing mixed numbers', intro: 'Mixed numbers like 1 1/2 and whole numbers work here.', fields: [{ id: 'a', label: 'Number', value: '2 1/2' }, { id: 'b', label: '÷', value: '3/4' }], random() { const m = randMixed(), p = pickFracPair(); return { a: mixStr(m), b: `${p[2]}/${p[3]}` }; }, build(v) { return kcfSteps(v.a, v.b); } }],
+    example: { title: 'Baking biscuits', problem: 'Pavitro has 2½ kg of flour. Each batch of biscuits needs ¾ kg. How many batches can he make?', steps: ['We need <b>2½ ÷ ¾</b>. First, 2½ = (2 × 2 + 1) / 2 = 5/2.', 'Now 5/2 ÷ 3/4: <b>keep</b> 5/2, <b>change</b> to ×, <b>flip</b> ¾ to 4/3: 5/2 × 4/3 = 20/6.', 'Simplify: 20/6 = 10/3 = <b>3⅓</b>.', '<b>Answer: 3⅓ batches</b>, so 3 full batches and a third of another. Check: 3 full batches use 3 × ¾ = 2¼ kg, leaving ¼ kg ✓ (and ¼ ÷ ¾ = ⅓).'] } }
+];
+const MASTERY = 5;
+
+/* ===== confetti ===== */
+function confetti() { const c = document.createElement('div'); c.className = 'confetti'; const em = ['🎉', '⭐', '✨', '🎈', '🏆']; for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.textContent = pick(em); s.style.left = ri(0, 98) + '%'; s.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's'; c.appendChild(s); } document.body.appendChild(c); setTimeout(() => c.remove(), 3600); }
+
+/* ===== exercise ===== */
+function inputsHTML(q, idPrefix) {
+  if (q.kind === 'mc') return `<div class="choices" role="radiogroup">${q.choices.map((c, i) => `<label class="choice" data-i="${i}"><input type="radio" name="${idPrefix}mc" value="${i}"><span>${c.html}</span></label>`).join('')}</div>`;
+  if (q.kind === 'qr') return `<div class="row">${q.labels.map((l, i) => `<label class="fl">${l} <input class="ans-in" style="width:7em" data-qr="${i}" inputmode="numeric" autocomplete="off" aria-label="${l}"></label>`).join('')}</div>`;
+  return `<div class="row"><input class="ans-in" data-ans autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${q.input === 'fraction' ? 'text' : q.input === 'int' ? 'numeric' : 'decimal'}" placeholder="${q.input === 'fraction' ? 'e.g. 3/4 or 1 1/2' : 'Type your answer'}" aria-label="Your answer"> ${q.unit && q.unit !== '£' ? `<span class="muted">${q.unit}</span>` : ''}</div>${q.input === 'fraction' ? '<div class="muted" style="font-size:.9rem">Type fractions with a slash, like 3/4. Mixed numbers like 1 1/2 (a space between).</div>' : ''}`;
+}
+function readInput(q, root) {
+  if (q.kind === 'mc') { const r = $('input[type=radio]:checked', root); return r ? +r.value : null; }
+  if (q.kind === 'qr') return $$('[data-qr]', root).map(i => i.value);
+  return $('[data-ans]', root).value;
+}
+function userAnswerText(q, v) { if (q.kind === 'mc') return v == null ? '(no answer)' : q.choices[v].html; if (q.kind === 'qr') { v = v || []; return `${esc(v[0] || '–')} remainder ${esc(v[1] || '–')}`; } return esc(v || '(no answer)'); }
+function correctAnswerHTML(q) { if (q.kind === 'qr') return `${q.qr[0]} remainder ${q.qr[1]}`; if (q.kind === 'mc') return q.choices.find(c => c.correct).html; return q.ans; }
+function wireMC(root) { $$('.choice', root).forEach(l => l.addEventListener('click', () => { $$('.choice', root).forEach(x => x.classList.remove('sel')); l.classList.add('sel'); })); }
+
+function mountExercise(host, id) {
+  const gens = LESSON_GENS[id]; let q, done, hinted, lastGen;
+  const wrap = document.createElement('div'); host.appendChild(wrap);
+  function newQ() { let g, k = 0; do { g = pick(gens); k++; } while (g === lastGen && k < 10); lastGen = g; return g(); }
+  function streakHTML() { const S = loadState(), ls = lessonState(S, id); return `<div class="streak"><div class="dots" aria-label="streak">${Array.from({ length: MASTERY }, (_, i) => `<i class="${i < ls.streak ? 'on' : ''}"></i>`).join('')}</div><span><b>${Math.min(ls.streak, MASTERY)}/${MASTERY}</b> in a row ${ls.mastered ? '<span class="badge ok">★ Mastered!</span>' : '<span class="muted">– get 5 right in a row to master this lesson</span>'}</span></div>`; }
+  function render() {
+    done = false; hinted = false; q = q || newQ(); window.__cur = q;
+    wrap.innerHTML = `<div class="card qcard">${streakHTML()}<div class="prompt">${q.prompt}</div>${inputsHTML(q, 'x')}<div class="fbs"></div><div class="row"><button class="btn" data-a="check">Check</button><button class="btn sec" data-a="hint">💡 Hint</button></div></div>`;
+    wireMC(wrap); const inp = $('.ans-in', wrap); if (inp && !('ontouchstart' in window)) inp.focus();
+  }
+  function fb(cls, html) { $('.fbs', wrap).innerHTML = `<div class="fb ${cls}">${html}</div>` + ($('.fbs', wrap).dataset.extra || ''); }
+  wrap.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return; const act = a.dataset.a;
+    if (act === 'hint' && !done) { hinted = true; $('.fbs', wrap).innerHTML = `<div class="fb info">💡 ${q.hint}<br><span style="font-weight:400;font-size:.9rem">(Using a hint means this question won't add to your streak, but it won't reset it either.)</span></div>`; }
+    if (act === 'next') { q = null; render(); }
+    if (act === 'check' && !done) check();
+  });
+  wrap.addEventListener('keydown', e => { if (e.key === 'Enter') { if (done) { q = null; render(); } else check(); } });
+  function check() {
+    const v = readInput(q, wrap); const r = checkAnswer(q, v);
+    if (r.status === 'empty') { $('.fbs', wrap).innerHTML = '<div class="fb info">Type or choose an answer first 🙂</div>'; return; }
+    if (r.status === 'invalid') { $('.fbs', wrap).innerHTML = `<div class="fb info">${r.msg}</div>`; return; }
+    done = true; const S = loadState(), ls = lessonState(S, id); ls.answered++; let extra = ''; let wasMastered = ls.mastered;
+    if (r.status === 'ok') {
+      ls.correct++; if (!hinted) ls.streak++; if (ls.streak >= MASTERY) ls.mastered = true;
+      extra = hinted ? 'You used a hint, so no streak point this time. Try the next one without!' : (ls.streak >= MASTERY ? '' : 'Streak: ' + ls.streak);
+      $('.fbs', wrap).innerHTML = `<div class="fb ok">✅ ${r.note || 'Correct!'} ${extra}</div>`;
+    } else {
+      ls.streak = 0;
+      $('.fbs', wrap).innerHTML = `<div class="fb no">❌ Not quite${r.note ? '. ' + r.note : ''}. The correct answer is <b>${correctAnswerHTML(q)}</b>.</div><div class="fb info" style="font-weight:400"><b>Here's the working:</b>${q.working}</div>`;
+    }
+    saveState(S); setNavPill();
+    if (q.kind === 'mc') $$('.choice', wrap).forEach((l, i) => { if (q.choices[i].correct) l.classList.add('right'); else if (l.classList.contains('sel')) l.classList.add('wrong'); });
+    $$('.ans-in', wrap).forEach(i => i.readOnly = true);
+    $('[data-a=check]', wrap).outerHTML = '<button class="btn grn" data-a="next">Next question ▶</button>'; $('[data-a=hint]', wrap).disabled = true;
+    $('.streak', wrap).outerHTML = streakHTML();
+    if (r.status === 'ok' && ls.mastered && !wasMastered) { confetti(); $('.fbs', wrap).insertAdjacentHTML('beforeend', '<div class="fb ok">🏆 You\'ve <b>mastered</b> this lesson! Keep practising or move on to the next one.</div>'); }
+    const nb = $('[data-a=next]', wrap); if (nb && !('ontouchstart' in window)) nb.focus();
+  }
+  render();
+}
+
+/* ===== pages ===== */
+const app = () => $('#app');
+function setNavPill() { const S = loadState(); const m = LESSONS.filter(l => lessonState(S, l.id).mastered).length; $('#pill').textContent = `★ ${m}/6 mastered`; }
+function dotsHTML(ls) { return `<div class="dots">${Array.from({ length: MASTERY }, (_, i) => `<i class="${i < ls.streak || ls.mastered ? 'on' : ''}"></i>`).join('')}</div>`; }
+function renderHome() {
+  const S = loadState(); const m = LESSONS.filter(l => lessonState(S, l.id).mastered).length; const qb = S.quiz.best;
+  const pct = Math.round((m / 6 * 80) + ((qb || 0) / 15 * 20));
+  app().innerHTML = `<div class="hero"><div style="opacity:.85;font-weight:700">Grade 6 maths · Unit 2</div><h1>Arithmetic with rational numbers</h1><p>Decimals and fractions: add, subtract, multiply and divide. Watch the animations, practise as much as you like, then take the unit quiz!</p><div class="bar" aria-label="progress"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:.95rem">${m} of 6 lessons mastered · quiz best: ${qb == null ? 'not taken yet' : qb + '/15'}</p></div>
+  <h2>Lessons</h2><div class="grid">${LESSONS.map(l => { const ls = lessonState(S, l.id); return `<a class="lcard ${ls.mastered ? 'done' : ''}" href="#/lesson/${l.id}"><div><span class="n">${ls.mastered ? '★' : l.id}</span><span class="t">${l.emoji} ${l.title}</span></div><p>${l.blurb}</p>${dotsHTML(ls)}<div class="muted" style="font-size:.85rem;margin-top:6px">${ls.mastered ? 'Mastered' : ls.answered ? `${ls.correct}/${ls.answered} correct so far` : 'Not started'}</div></a>`; }).join('')}</div>
+  <h2>Unit quiz</h2><a class="lcard" href="#/quiz" style="max-width:600px"><div><span class="n" style="background:var(--purple)">?</span><span class="t">🏁 Unit 2 quiz (15 questions)</span></div><p>A mix of everything from the six lessons. You'll see your score and the working for anything you got wrong. You can retry with new questions.</p><div class="muted">${qb == null ? 'Not taken yet' : `Best score: <b>${qb}/15</b> · attempts: ${S.quiz.attempts}`}</div></a>
+  <div class="callout b" style="margin-top:22px"><b>How this works:</b> each lesson has <b>Watch</b> (animated explanations you can step through), <b>Worked example</b> and <b>Practise</b> (endless new questions, get 5 in a row to master it). Your progress is saved on this device.</div>
+  <p style="margin-top:20px"><button class="linkbtn" id="reset">Reset my progress</button></p>`;
+  $('#reset').onclick = () => { const b = $('#reset'); if (b.dataset.sure) { saveState({ lessons: {}, quiz: { best: null, attempts: 0 } }); renderHome(); setNavPill(); } else { b.dataset.sure = 1; b.textContent = 'Are you sure? Click again to erase all progress.'; } };
+}
+function renderLesson(id, tab) {
+  const L = LESSONS.find(l => l.id === id); if (!L) return renderHome(); tab = tab || 'watch';
+  const S = loadState(), ls = lessonState(S, id); const prev = LESSONS.find(l => l.id === id - 1), next = LESSONS.find(l => l.id === id + 1);
+  app().innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Lesson ${id}</div><h1>${L.emoji} ${L.title} ${ls.mastered ? '<span class="badge ok">★ Mastered</span>' : ''}</h1>
+  <div class="tabs" role="tablist"><button data-t="watch" class="${tab === 'watch' ? 'on' : ''}">▶ Watch &amp; learn</button><button data-t="example" class="${tab === 'example' ? 'on' : ''}">📝 Worked example</button><button data-t="practise" class="${tab === 'practise' ? 'on' : ''}">💪 Practise</button></div><div id="tabbody"></div>
+  <div class="nav2"><span>${prev ? `<a class="btn sec" style="text-decoration:none;display:inline-block" href="#/lesson/${prev.id}">◀ Lesson ${prev.id}</a>` : ''}</span><span>${next ? `<a class="btn sec" style="text-decoration:none;display:inline-block" href="#/lesson/${next.id}">Lesson ${next.id} ▶</a>` : `<a class="btn" style="text-decoration:none;display:inline-block" href="#/quiz">Take the unit quiz ▶</a>`}</span></div>`;
+  $$('.tabs button').forEach(b => b.onclick = () => { location.hash = `#/lesson/${id}/${b.dataset.t}`; });
+  const body = $('#tabbody');
+  if (tab === 'watch') {
+    body.innerHTML = `<div class="card"><h3>The big ideas</h3><ul class="ideas">${L.ideas.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+    const holder = document.createElement('div'); body.appendChild(holder); L.anims().forEach(spec => mountAnim(holder, spec));
+    body.insertAdjacentHTML('beforeend', `<div class="callout g">Ready? Have a look at the <a href="#/lesson/${id}/example">worked example</a> or jump straight into <a href="#/lesson/${id}/practise">practice</a>.</div>`);
+  } else if (tab === 'example') {
+    const ex = L.example; body.innerHTML = `<div class="card"><h3>${ex.title}</h3><p style="font-size:1.15rem">${ex.problem}</p><ol class="reveal">${ex.steps.map((s, i) => `<li class="${i ? 'hidden' : ''}">${s}</li>`).join('')}</ol><button class="btn small" id="revbtn">Show next step</button> <button class="btn small sec" id="revall">Show all</button></div><div class="callout g">Now <a href="#/lesson/${id}/practise">try some yourself →</a></div>`;
+    const lis = $$('.reveal li', body); const upd = () => { const h = lis.filter(l => l.classList.contains('hidden')); if (!h.length) { $('#revbtn').disabled = true; } };
+    $('#revbtn').onclick = () => { const h = lis.find(l => l.classList.contains('hidden')); if (h) { h.classList.remove('hidden'); h.classList.add('fadein'); } upd(); };
+    $('#revall').onclick = () => { lis.forEach(l => l.classList.remove('hidden')); upd(); };
+  } else {
+    body.innerHTML = `<p class="muted">Endless practice with new questions every time. Get <b>${MASTERY} in a row</b> to master this lesson.</p><div id="ex"></div>`; mountExercise($('#ex'), id);
+  }
+  setNavPill();
+}
+
+/* ===== quiz ===== */
+function renderQuiz() {
+  const S = loadState(); app().innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Quiz</div><h1>🏁 Unit 2 quiz</h1><div class="card"><p>15 questions mixing everything from the unit: decimals, long division and fractions. Some questions you type, some you choose. You'll find out how you did at the end, and see the working for any you miss.</p><p class="muted">Tips: have scrap paper ready. Type fractions like 3/4 and mixed numbers like 1 1/2. No hints in the quiz!</p>${S.quiz.best != null ? `<p>Your best score so far: <b>${S.quiz.best}/15</b></p>` : ''}<button class="btn" id="go">Start the quiz ▶</button></div>`;
+  $('#go').onclick = startQuiz; setNavPill();
+}
+function startQuiz() {
+  const qs = QUIZ_PLAN.map(g => g()); const ans = qs.map(() => null); let i = 0; let unanswered = false;
+  const root = app();
+  function draw() {
+    const q = qs[i];
+    root.innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Quiz</div><div class="muted">Question ${i + 1} of ${qs.length}</div><div class="qprog"><i style="width:${(i) / qs.length * 100}%"></i></div><div class="card qcard"><div class="prompt">${q.prompt}</div>${inputsHTML(q, 'q')}${unanswered && ans[i] == null ? '' : ''}</div><div class="nav2"><button class="btn sec" id="qb" ${i === 0 ? 'disabled' : ''}>◀ Back</button><span id="qmsg" class="muted"></span><button class="btn ${i === qs.length - 1 ? 'grn' : ''}" id="qn">${i === qs.length - 1 ? 'Finish ✔' : 'Next ▶'}</button></div>`;
+    wireMC(root);
+    const a = ans[i];
+    if (q.kind === 'mc' && a != null) { const l = $$('.choice', root)[a]; if (l) { l.classList.add('sel'); $('input', l).checked = true; } }
+    else if (q.kind === 'qr' && a) $$('[data-qr]', root).forEach((x, k) => x.value = a[k] || '');
+    else if (a != null) { const x = $('[data-ans]', root); if (x) x.value = a; }
+    const inp = $('.ans-in', root); if (inp && !('ontouchstart' in window)) inp.focus();
+    $('#qb').onclick = () => { save(); i--; draw(); };
+    $('#qn').onclick = () => { save(); if (i < qs.length - 1) { i++; draw(); } else finish(); };
+    root.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'radio') $('#qn').click(); };
+  }
+  function save() { const q = qs[i]; const v = readInput(q, root); ans[i] = (q.kind === 'qr') ? (v.some(x => x.trim()) ? v : null) : (q.kind === 'mc' ? v : (String(v).trim() ? v : null)); }
+  function finish() {
+    const missing = ans.map((a, k) => a == null ? k + 1 : null).filter(Boolean);
+    if (missing.length && !finish.warned) { finish.warned = true; $('#qmsg').innerHTML = `<b style="color:var(--red)">You haven't answered question${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.</b> Press Finish again to hand in anyway.`; return; }
+    const res = qs.map((q, k) => { const a = ans[k]; const r = a == null ? { status: 'wrong' } : checkAnswer(q, a); return { q, a, ok: r.status === 'ok' }; });
+    const score = res.filter(r => r.ok).length; const S = loadState(); S.quiz.attempts = (S.quiz.attempts || 0) + 1; S.quiz.best = Math.max(S.quiz.best || 0, score); S.quiz.last = score; saveState(S); setNavPill();
+    const msg = score === 15 ? 'Perfect! 🌟 Incredible work.' : score >= 12 ? 'Excellent work! 🎉 You really know Unit 2.' : score >= 9 ? 'Good job! 👍 Look at the ones you missed and have another go.' : 'Keep going! 💪 Practise the lessons you found tricky and try again.';
+    if (score >= 12) confetti();
+    const lessonsMissed = [...new Set(res.filter(r => !r.ok).map(r => r.q.lesson))].sort();
+    root.onkeydown = null;
+    root.innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Quiz results</div><div class="card" style="text-align:center"><div class="score" id="score">${score}/15</div><p style="font-size:1.2rem">${msg}</p>${lessonsMissed.length ? `<p class="muted">Practise: ${lessonsMissed.map(l => `<a href="#/lesson/${l}/practise">Lesson ${l}</a>`).join(', ')}</p>` : ''}<button class="btn" id="retry">Try again with new questions ↻</button> <a class="btn sec" style="text-decoration:none;display:inline-block" href="#/">Back to home</a></div><h2>Review</h2>${res.map((r, k) => `<div class="rv ${r.ok ? 'ok' : 'no'}"><b>${r.ok ? '✅' : '❌'} Question ${k + 1}</b> <span class="muted">(Lesson ${r.q.lesson})</span><div style="margin:.4em 0">${r.q.prompt}</div><div>Your answer: <b>${userAnswerText(r.q, r.a)}</b>${r.ok ? '' : ` &nbsp;·&nbsp; Correct answer: <b class="ans">${correctAnswerHTML(r.q)}</b>`}</div>${r.ok ? '' : `<div style="margin-top:6px"><b>Working:</b>${r.q.working}</div>`}</div>`).join('')}`;
+    window.scrollTo(0, 0); $('#retry').onclick = startQuiz;
+    window.__lastQuiz = { score, res };
+  }
+  window.__quiz = { qs, ans, setAnswers(a) { a.forEach((x, k) => ans[k] = x); }, finish: () => { finish.warned = true; finish(); } };
+  draw();
+}
+
+/* ===== router ===== */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '').split('/'); window.scrollTo(0, 0);
+  if (h[0] === 'lesson' && +h[1]) renderLesson(+h[1], h[2]); else if (h[0] === 'quiz') renderQuiz(); else renderHome();
+  setNavPill();
+}
+window.U2 = { LESSONS, LESSON_GENS, QUIZ_PLAN, checkAnswer, parseInfo, parseInput, colCalc, longDiv, mulSteps, areaSteps, shiftSteps, kcfSteps, barSteps, barInfo, Q, qeq, qToDec, decToQ, loadState, MASTERY, startQuiz, route };
+window.addEventListener('hashchange', route);
+document.addEventListener('DOMContentLoaded', route);
+
+</script>
+</body>
+</html>
