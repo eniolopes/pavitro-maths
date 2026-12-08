@@ -139,6 +139,27 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 40px;color:var(--muted);
 .modal-bg{position:fixed;inset:0;background:rgba(20,24,36,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-bg .card{max-width:480px;width:100%}
 
+/* ===== review queue ("Do this first") ===== */
+.queuebox{background:linear-gradient(135deg,#fff4d6,#ffe3b0);border:3px solid var(--amber);border-radius:22px;padding:22px 26px;margin:0 0 20px;box-shadow:0 4px 18px rgba(245,163,0,.25)}
+.queuebox .qtag{display:inline-block;background:var(--amber);color:#3a2600;font-weight:800;border-radius:99px;padding:3px 14px;font-size:.9rem;letter-spacing:.03em;text-transform:uppercase}
+.queuebox h2{margin:.35em 0 .2em;font-size:1.8rem;color:#3a2600}
+.queuebox p{margin:.4em 0;color:#4a3410}
+.queuebox .muted{color:#7a5a1c}
+.queuebox.small{padding:14px 20px}.queuebox.small h2{font-size:1.3rem}
+.btn.big{display:inline-block;text-decoration:none;font-size:1.25rem;padding:14px 28px;background:var(--green);box-shadow:0 4px 0 #08744f;border-radius:14px}
+.queuedone{color:var(--green);font-weight:600;margin:0 0 16px;font-size:.95rem}
+.lcard.gated{border-color:var(--amber);background:#fffaf0;cursor:default}
+.lcard.gated:hover{transform:none;border-color:var(--amber)}
+.gatebar{margin-top:10px;background:var(--amber-l);border-left:5px solid var(--amber);border-radius:10px;padding:8px 12px;font-size:.95rem}
+.linkbtn.tiny{font-size:.85rem;color:var(--muted)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.wtimer{background:#eef3ff;color:#123c93;border-radius:99px;padding:3px 12px;font-size:.9rem;font-weight:700}
+.wtimer.over{background:var(--amber-l);color:#7a5a1c}
+.step{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0}
+.step.locked{opacity:.5}
+.stepn{font-weight:800;color:var(--purple);font-size:.95rem;text-transform:uppercase;letter-spacing:.03em}
+.carryrows{margin:.2em 0 .4em 1.2em;padding:0}
+
 </style>
 </head>
 <body>
@@ -146,6 +167,46 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 40px;color:var(--muted);
 <main id="app"><noscript>This page needs JavaScript to run.</noscript></main>
 <footer>Covers Grade 6 Unit 2 "Arithmetic with rational numbers": adding &amp; subtracting decimals, multiplying decimals, long division, dividing decimals, dividing fractions by fractions, and mixed numbers. Works offline; your progress is saved on this device.</footer>
 <script>
+'use strict';
+/* =====================================================================================
+   REVIEW QUEUE CONFIG  --  EDIT THIS FILE after each round of feedback.
+   Items listed here show up on the home page as a big "Do this first" card, and gate
+   the lessons from `before` onwards until Pavitro completes them (he can "skip anyway";
+   that is logged). Nothing else in the code needs to change to add an item, as long as
+   its `set.generator` already exists in QUEUE_GENERATORS (src/09-queue-sets.js).
+
+   To add an item: copy the object below, give it a NEW unique id, set assignedOn,
+   before, why and set. Then run `python3 build.py`, copy index.html to the deploy repo.
+   Completed items are remembered in localStorage key QUEUE_KEY, keyed by id, so never
+   reuse an id for different work (use a new id, e.g. add the date).
+
+   Fields
+     id          unique, stable id (used in the log and in saved progress)
+     title       short name for the card, e.g. "2-minute warm-up"
+     emoji       shown on the card
+     assignedOn  YYYY-MM-DD, the item is hidden until this date (local time)
+     before      lesson number it must be done BEFORE (gates that lesson and later ones);
+                 use null for "recommended, but do not gate any lesson"
+     why         kid-friendly reason (shown to Pavitro)
+     feedback    note for Dad/the log: what in the data triggered this (goes in the export)
+     set         { type: 'estimate-first' | 'practice',
+                   generator: key of QUEUE_GENERATORS,   (practice: a list in `generators`)
+                   count: number of questions, minutes: gentle timer length }
+   ===================================================================================== */
+const QUEUE_KEY = 'pavitro_unit2_queue_v1';
+const REVIEW_QUEUE = [
+  {
+    id: 'warmup-estimate-decimal-mult-2026-12-08',
+    title: '2-minute warm-up',
+    emoji: '🔥',
+    assignedOn: '2026-12-08',
+    before: 3,
+    why: 'Decimal times decimal can sneak the point into the wrong spot, and a carried digit can go missing. Estimate first, then work it out: the estimate tells you roughly how big the answer should be, so you can catch slips before they happen!',
+    feedback: 'From the 8 Dec 2026 export: lesson 2 mastered 5/6; one miss "7.75 × 0.3" answered 22.250 (correct 2.325): decimal point off by a power of ten and a dropped carry (2225 instead of 2325).',
+    set: { type: 'estimate-first', generator: 'estMul', count: 4, minutes: 2 }
+  }
+];
+
 'use strict';
 /* ===== helpers ===== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1008,9 +1069,9 @@ function mountExercise(host, id) {
     saveState(S); setNavPill();
     tries++; if (!firstAnswerAt) firstAnswerAt = Date.now();
     const raw = (typeof rawAnswerOf === 'function' ? rawAnswerOf(q, v) : String(v == null ? '' : v));
-    const errorType = (typeof classifyError === 'function' ? classifyError(q, v, r) : null);
+    const errorTypes = (typeof classifyErrors === 'function' ? classifyErrors(q, v, r) : []); const errorType = errorTypes.length ? errorTypes[0] : null;
     attempts.push({ raw, correct: r.status === 'ok', errorType, seconds: Math.max(0, Math.round((Date.now() - t0) / 1000)), hint: !!hinted });
-    logEvent({ type: 'practice', t: nowISO(), lesson: id, lessonTitle: lessonTitle(id), generator: q.generator || null, skill: q.skill || null, subskills: q.subskills || [], params: q.params || {}, question: plainText(q.prompt), rawAnswer: raw, answer: plainText(userAnswerText(q, v)), correctAnswer: plainText(correctAnswerHTML(q)), correct: r.status === 'ok', errorType, hint: !!hinted, hintStep: hinted ? 1 : 0, hintStepsUsed: hinted ? 1 : 0, seconds: Math.max(0, Math.round((Date.now() - t0) / 1000)), timeToFirstAnswerSeconds: firstAnswerAt ? Math.max(0, Math.round((firstAnswerAt - t0) / 1000)) : null, timeToFirstInputSeconds: firstInputAt ? Math.max(0, Math.round((firstInputAt - t0) / 1000)) : null, tries, attempts: attempts.slice(), watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(id) : { animation: false, example: false }) });
+    logEvent({ type: 'practice', t: nowISO(), lesson: id, lessonTitle: lessonTitle(id), generator: q.generator || null, skill: q.skill || null, subskills: q.subskills || [], params: q.params || {}, question: plainText(q.prompt), rawAnswer: raw, answer: plainText(userAnswerText(q, v)), correctAnswer: plainText(correctAnswerHTML(q)), correct: r.status === 'ok', errorType, errorTypes, hint: !!hinted, hintStep: hinted ? 1 : 0, hintStepsUsed: hinted ? 1 : 0, seconds: Math.max(0, Math.round((Date.now() - t0) / 1000)), timeToFirstAnswerSeconds: firstAnswerAt ? Math.max(0, Math.round((firstAnswerAt - t0) / 1000)) : null, timeToFirstInputSeconds: firstInputAt ? Math.max(0, Math.round((firstInputAt - t0) / 1000)) : null, tries, attempts: attempts.slice(), watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(id) : { animation: false, example: false }) });
     if (q.kind === 'mc') $$('.choice', wrap).forEach((l, i) => { if (q.choices[i].correct) l.classList.add('right'); else if (l.classList.contains('sel')) l.classList.add('wrong'); });
     $$('.ans-in', wrap).forEach(i => i.readOnly = true);
     $('[data-a=check]', wrap).outerHTML = '<button class="btn grn" data-a="next">Next question ▶</button>'; $('[data-a=hint]', wrap).disabled = true;
@@ -1028,18 +1089,19 @@ function dotsHTML(ls) { return `<div class="dots">${Array.from({ length: MASTERY
 function renderHome() {
   const S = loadState(); const m = LESSONS.filter(l => lessonState(S, l.id).mastered).length; const qb = S.quiz.best;
   const pct = Math.round((m / 6 * 80) + ((qb || 0) / 15 * 20));
-  app().innerHTML = `<div class="hero"><div style="opacity:.85;font-weight:700">Grade 6 maths · Unit 2</div><h1>Arithmetic with rational numbers</h1><p>Decimals and fractions: add, subtract, multiply and divide. Watch the animations, practise as much as you like, then take the unit quiz!</p><div class="bar" aria-label="progress"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:.95rem">${m} of 6 lessons mastered · quiz best: ${qb == null ? 'not taken yet' : qb + '/15'}</p></div>
-  <h2>Lessons</h2><div class="grid">${LESSONS.map(l => { const ls = lessonState(S, l.id); return `<a class="lcard ${ls.mastered ? 'done' : ''}" href="#/lesson/${l.id}"><div><span class="n">${ls.mastered ? '★' : l.id}</span><span class="t">${l.emoji} ${l.title}</span></div><p>${l.blurb}</p>${dotsHTML(ls)}<div class="muted" style="font-size:.85rem;margin-top:6px">${ls.mastered ? 'Mastered' : ls.answered ? `${ls.correct}/${ls.answered} correct so far` : 'Not started'}</div></a>`; }).join('')}</div>
+  app().innerHTML = `${typeof queueHomeHTML === 'function' ? queueHomeHTML() : ''}<div class="hero"><div style="opacity:.85;font-weight:700">Grade 6 maths · Unit 2</div><h1>Arithmetic with rational numbers</h1><p>Decimals and fractions: add, subtract, multiply and divide. Watch the animations, practise as much as you like, then take the unit quiz!</p><div class="bar" aria-label="progress"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:.95rem">${m} of 6 lessons mastered · quiz best: ${qb == null ? 'not taken yet' : qb + '/15'}</p></div>
+  <h2>Lessons</h2><div class="grid">${LESSONS.map(l => { const ls = lessonState(S, l.id); const nudge = (typeof queueLessonCardNudge === 'function') ? queueLessonCardNudge(l.id) : ''; const inner = `<div><span class="n">${ls.mastered ? '★' : l.id}</span><span class="t">${l.emoji} ${l.title}</span></div><p>${l.blurb}</p>${dotsHTML(ls)}<div class="muted" style="font-size:.85rem;margin-top:6px">${ls.mastered ? 'Mastered' : ls.answered ? `${ls.correct}/${ls.answered} correct so far` : 'Not started'}</div>`; return nudge ? `<div class="lcard gated" data-lesson="${l.id}">${inner}${nudge}</div>` : `<a class="lcard ${ls.mastered ? 'done' : ''}" href="#/lesson/${l.id}">${inner}</a>`; }).join('')}</div>
   <h2>Unit quiz</h2><a class="lcard" href="#/quiz" style="max-width:600px"><div><span class="n" style="background:var(--purple)">?</span><span class="t">🏁 Unit 2 quiz (15 questions)</span></div><p>A mix of everything from the six lessons. You'll see your score and the working for anything you got wrong. You can retry with new questions.</p><div class="muted">${qb == null ? 'Not taken yet' : `Best score: <b>${qb}/15</b> · attempts: ${S.quiz.attempts}`}</div></a>
   <div class="callout b" style="margin-top:22px"><b>How this works:</b> each lesson has <b>Watch</b> (animated explanations you can step through), <b>Worked example</b> and <b>Practise</b> (endless new questions, get 5 in a row to master it). Your progress is saved on this device.</div>
   <p style="margin-top:22px"><button class="btn" id="send-dad">📤 Send my progress to Dad</button></p>
   <p class="muted" style="margin-top:8px;max-width:36em">This makes a summary of your work (and a file of the details, if your device can share one). Nothing leaves this device until you choose where to send it — Messages or WhatsApp both work well.</p>
   <p style="margin-top:16px"><button class="linkbtn" id="reset">Reset my progress</button></p>`;
-  wireSendButton($('#send-dad'));
+  wireSendButton($('#send-dad')); if (typeof wireQueueHome === 'function') wireQueueHome(app());
   $('#reset').onclick = () => openResetDialog();
 }
 function renderLesson(id, tab) {
   const L = LESSONS.find(l => l.id === id); if (!L) return renderHome(); tab = tab || 'watch'; if (typeof touchSession === 'function') touchSession('lesson');
+  const gate = (typeof queueGate === 'function') ? queueGate(id) : null; if (gate) return renderQueueGate(id, gate);
   const S = loadState(), ls = lessonState(S, id); const prev = LESSONS.find(l => l.id === id - 1), next = LESSONS.find(l => l.id === id + 1);
   app().innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Lesson ${id}</div><h1>${L.emoji} ${L.title} ${ls.mastered ? '<span class="badge ok">★ Mastered</span>' : ''}</h1>
   <div class="tabs" role="tablist"><button data-t="watch" class="${tab === 'watch' ? 'on' : ''}">▶ Watch &amp; learn</button><button data-t="example" class="${tab === 'example' ? 'on' : ''}">📝 Worked example</button><button data-t="practise" class="${tab === 'practise' ? 'on' : ''}">💪 Practise</button></div><div id="tabbody"></div>
@@ -1102,7 +1164,7 @@ function startQuiz() {
       const tFirst = firstAnswerAtQ[k] && qShownAt[k] ? Math.max(0, Math.round((firstAnswerAtQ[k] - qShownAt[k]) / 1000)) : null;
       const tIn = firstInputAtQ[k] && qShownAt[k] ? Math.max(0, Math.round((firstInputAtQ[k] - qShownAt[k]) / 1000)) : null;
       const triesQ = r.a == null ? 0 : (1 + (changeCount[k] || 0));
-      return { n: k + 1, lesson: r.q.lesson, generator: r.q.generator || null, skill: r.q.skill || null, subskills: r.q.subskills || [], params: r.q.params || {}, question: plainText(r.q.prompt), rawAnswer: (typeof rawAnswerOf === 'function' ? rawAnswerOf(r.q, r.a) : (r.a == null ? '' : String(r.a))), answer: plainText(userAnswerText(r.q, r.a)), correctAnswer: plainText(correctAnswerHTML(r.q)), correct: r.ok, errorType: (typeof classifyError === 'function' ? classifyError(r.q, r.a, chk) : (r.ok ? null : 'unclassified')), seconds: Math.round(qTimes[k]), timeToFirstAnswerSeconds: tFirst, timeToFirstInputSeconds: tIn, tries: triesQ, watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(r.q.lesson) : { animation: false, example: false }) };
+      return { n: k + 1, lesson: r.q.lesson, generator: r.q.generator || null, skill: r.q.skill || null, subskills: r.q.subskills || [], params: r.q.params || {}, question: plainText(r.q.prompt), rawAnswer: (typeof rawAnswerOf === 'function' ? rawAnswerOf(r.q, r.a) : (r.a == null ? '' : String(r.a))), answer: plainText(userAnswerText(r.q, r.a)), correctAnswer: plainText(correctAnswerHTML(r.q)), correct: r.ok, errorType: (typeof classifyError === 'function' ? classifyError(r.q, r.a, chk) : (r.ok ? null : 'unclassified')), errorTypes: (typeof classifyErrors === 'function' ? classifyErrors(r.q, r.a, chk) : (r.ok ? [] : ['unclassified'])), seconds: Math.round(qTimes[k]), timeToFirstAnswerSeconds: tFirst, timeToFirstInputSeconds: tIn, tries: triesQ, watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(r.q.lesson) : { animation: false, example: false }) };
     }) });
     const msg = score === 15 ? 'Perfect! 🌟 Incredible work.' : score >= 12 ? 'Excellent work! 🎉 You really know Unit 2.' : score >= 9 ? 'Good job! 👍 Look at the ones you missed and have another go.' : 'Keep going! 💪 Practise the lessons you found tricky and try again.';
     if (score >= 12) confetti();
@@ -1119,7 +1181,7 @@ function startQuiz() {
 /* ===== router ===== */
 function route() {
   const h = location.hash.replace(/^#\/?/, '').split('/'); window.scrollTo(0, 0);
-  if (h[0] === 'lesson' && +h[1]) renderLesson(+h[1], h[2]); else if (h[0] === 'quiz') renderQuiz(); else renderHome();
+  if (h[0] === 'lesson' && +h[1]) renderLesson(+h[1], h[2]); else if (h[0] === 'quiz') renderQuiz(); else if (h[0] === 'queue' && h[1] && typeof renderQueueRun === 'function') renderQueueRun(decodeURIComponent(h[1])); else renderHome();
   setNavPill();
 }
 window.U2 = { LESSONS, LESSON_GENS, QUIZ_PLAN, checkAnswer, parseInfo, parseInput, colCalc, longDiv, mulSteps, areaSteps, shiftSteps, kcfSteps, barSteps, barInfo, Q, qeq, qToDec, decToQ, loadState, MASTERY, startQuiz, route };
@@ -1129,7 +1191,12 @@ document.addEventListener('DOMContentLoaded', route);
 'use strict';
 /* ===== activity log + "Send my progress to Dad" (additive; does not touch pavitro_unit2_v1) ===== */
 const LOG_KEY = 'pavitro_unit2_activity_v1';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
+/* schema history:
+   1 = activity log, sessions, skills + misconceptions maps, per-attempt diagnostics
+   2 = adds: events errorTypes[] (all error components; errorType stays the primary one, so v1 readers still work),
+       error type 'dropped-carry', event types 'queue' (action start|skip|complete) and 'queue-question' (estimate-first warm-up answers),
+       and top-level 'queue' (assigned review items + status) and 'schemaChangelog'. */
 const UNIT_ID = 'grade6-unit2';
 const UNIT_TITLE = 'Arithmetic with rational numbers';
 const MAX_EVENTS = 8000;
@@ -1293,6 +1360,8 @@ function buildExport() {
         : 'No detailed activity log yet. This device was used before the progress log was added, or no work has been recorded since. Current streaks, mastery and quiz scores are in snapshot.')
       : (events.length ? null : 'No work has been recorded on this device yet.'),
     sessions: (log.sessions || []).map(publicSession),
+    schemaChangelog: { 1: 'Activity log, sessions, skills and misconceptions maps, per-attempt diagnostics.', 2: 'Adds errorTypes[] (all components; errorType is the primary), error type dropped-carry, event types queue (start/skip/complete) and queue-question (estimate-first warm-up answers with estimate accuracy), top-level queue (assigned review items and status), schemaChangelog.' },
+    queue: (typeof queueExport === 'function' ? queueExport() : { key: null, items: [] }),
     skills: (typeof SKILL_CATALOG !== 'undefined' ? SKILL_CATALOG : {}),
     misconceptions: (typeof MISCONCEPTION_CATALOG !== 'undefined' ? MISCONCEPTION_CATALOG : {}),
     events
@@ -1325,6 +1394,7 @@ function buildSummary(data) {
   const qz = snap.quiz;
   if (qz.best == null && !qz.attempts) lines.push('Quiz: not taken yet');
   else lines.push('Quiz: best ' + (qz.best == null ? '–' : qz.best) + '/15 · ' + (qz.attempts || 0) + ' attempt' + (qz.attempts === 1 ? '' : 's') + (qz.last != null ? ' · last score ' + qz.last + '/15' : ''));
+  if (typeof queueSummaryLines === 'function') queueSummaryLines(data).forEach(l => lines.push(l));
   lines.push('');
   lines.push('DETAILED ACTIVITY LOG');
   if (data.preexistingWork && ev.length) {
@@ -1458,7 +1528,7 @@ function openResetDialog() {
   bg.setAttribute('role', 'dialog');
   bg.setAttribute('aria-labelledby', 'reset-title');
   bg.innerHTML = `<div class="card"><h3 id="reset-title">Reset all progress?</h3>
-    <p>This will erase streaks, mastery, quiz scores <b>and</b> the detailed activity log on this device. It cannot be undone.</p>
+    <p>This will erase streaks, mastery, quiz scores, ticked-off warm-ups <b>and</b> the detailed activity log on this device. It cannot be undone.</p>
     <p>You can send your progress to Dad first, so he still has a copy.</p>
     <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
       <button class="btn" id="reset-export">📤 Send my progress to Dad first</button>
@@ -1479,7 +1549,7 @@ function openResetDialog() {
   };
   $('#reset-yes', bg).onclick = () => {
     saveState({ lessons: {}, quiz: { best: null, attempts: 0 } });
-    clearLog();
+    clearLog(); if (typeof queueClear === 'function') queueClear();
     close();
     showToast('Progress has been reset on this device.');
     renderHome(); setNavPill();
@@ -1559,6 +1629,7 @@ const MISCONCEPTION_CATALOG = {
   'remainder-ignored': { title: 'Remainder ignored', description: 'The quotient is right (or nearly right) but the remainder was left out, set to 0, or not completed.' },
   'arithmetic-slip': { title: 'Arithmetic slip', description: 'The method looks close, but a small adding, subtracting or times-table error was made.' },
   'unsimplified-but-correct': { title: 'Unsimplified but correct', description: 'The value is right, but the fraction was not written in simplest form (still accepted).' },
+  'dropped-carry': { title: 'Dropped carry', description: 'The digits are right except one place is 1 (or 2) too small, which is what happens when a carried digit is forgotten in an addition or multiplication (for example 775 × 3 written as 2225 instead of 2325).' },
   'off-by-a-power-of-ten': { title: 'Off by a power of ten', description: 'The answer is 10, 100 or 1000 times too big or too small (a place-value shift).' },
   'sign-or-format': { title: 'Sign or format issue', description: 'The value may be hard to read, or it was not in the form asked for (for example a decimal when an improper fraction was required).' },
   'blank': { title: 'Blank', description: 'No answer was entered.' },
@@ -1675,7 +1746,7 @@ function applySkillMeta(q, generatorName) {
   return q;
 }
 
-function classifyError(q, raw, check) {
+function classifyErrorSingle(q, raw, check) {
   const empty = raw == null || (typeof raw === 'string' && !raw.trim()) || (Array.isArray(raw) && raw.every(x => !String(x).trim())) || (q.kind === 'mc' && (raw == null));
   if (!check) check = (q && raw !== undefined) ? checkAnswer(q, raw) : { status: 'wrong' };
   if (check.status === 'empty' || (empty && check.status !== 'ok')) return 'blank';
@@ -1745,6 +1816,64 @@ function classifyError(q, raw, check) {
   return 'unclassified';
 }
 
+
+/* ---- compound / digit-level classification (schema v2) ----
+   Works on the significant digits of the typed answer and the correct answer, so a misplaced
+   decimal point and a digit slip (such as a dropped carry) can both be reported. */
+function sigDigits(str) {
+  if (str == null) return null;
+  str = String(str).replace(/^-/, '');
+  const parts = str.split('.'), ip = parts[0] || '0', fp = parts[1] || '';
+  const all = ip + fp; let z = 0; while (z < all.length - 1 && all[z] === '0') z++;
+  let digits = all.slice(z).replace(/0+$/, '');
+  if (!digits) return { digits: '0', exp: 0 };
+  return { digits, exp: ip.length - z };
+}
+function digitSlipKind(G, W, op) {
+  /* G, W are digit strings (trailing zeros stripped). Returns 'dropped-carry', 'arithmetic-slip' or null. */
+  const L = Math.max(G.length, W.length);
+  const g = G + '0'.repeat(L - G.length), w = W + '0'.repeat(L - W.length);
+  if (g === w) return null;
+  if (L > 15) return null;
+  const diff = Number(w) - Number(g);
+  if (diff > 0 && (op === '×' || op === '+' || op == null)) {
+    for (let k = 1; k < L; k++) {
+      const unit = Math.pow(10, k);
+      if (diff % unit === 0 && diff / unit >= 1 && diff / unit <= 3) return 'dropped-carry';
+    }
+  }
+  let diffPos = [];
+  for (let i = 0; i < L; i++) if (g[i] !== w[i]) diffPos.push(i);
+  if (diffPos.length === 1) return 'arithmetic-slip';
+  if (diffPos.length === 2 && (diffPos[1] - diffPos[0] === 1) && g[diffPos[0]] === w[diffPos[1]] && g[diffPos[1]] === w[diffPos[0]]) return 'arithmetic-slip';
+  if (diffPos.length === 2) return 'arithmetic-slip';
+  return null;
+}
+function digitAnalysis(q, raw) {
+  if (!q || q.kind !== 'num' || !q.answer || typeof raw !== 'string') return null;
+  const info = parseInfo(raw); if (!info || !info.q) return null;
+  const gs = qToDec(info.q), ws = qToDec(q.answer);
+  if (gs == null || ws == null) return null;
+  const G = sigDigits(gs), W = sigDigits(ws); if (!G || !W) return null;
+  const p = (q.params && q.params.a != null) ? q.params : paramsFromExpr(q.expr || '');
+  const slip = digitSlipKind(G.digits, W.digits, p && p.op);
+  const shift = G.exp - W.exp;
+  if (!slip) return shift !== 0 && G.digits === W.digits ? ['off-by-a-power-of-ten'] : null;
+  return shift !== 0 ? ['off-by-a-power-of-ten', slip] : [slip];
+}
+/* All error components for a wrong answer, primary first. [] when correct. */
+function classifyErrors(q, raw, check) {
+  const base = classifyErrorSingle(q, raw, check);
+  if (base == null) return [];
+  if (base === 'unclassified' || base === 'arithmetic-slip' || base === 'off-by-a-power-of-ten') {
+    let comp = null; try { comp = digitAnalysis(q, raw); } catch (e) { comp = null; }
+    if (comp && comp.length) return comp;
+  }
+  return [base];
+}
+/* Primary error type (back-compatible single value). */
+function classifyError(q, raw, check) { const a = classifyErrors(q, raw, check); return a.length ? a[0] : null; }
+
 function rawAnswerOf(q, v) {
   if (q.kind === 'mc') return v == null ? '' : String(v);
   if (q.kind === 'qr') return Array.isArray(v) ? v.map(x => String(x)).join(' r ') : String(v == null ? '' : v);
@@ -1760,6 +1889,7 @@ function collectAttempts(events) {
   const out = [];
   (events || []).forEach(e => {
     if (e.type === 'practice') out.push(e);
+    if (e.type === 'queue-question') out.push(Object.assign({ via: 'queue' }, e));
     if (e.type === 'quiz' && e.questions) e.questions.forEach(q => out.push(Object.assign({ via: 'quiz' }, q)));
   });
   return out;
@@ -1777,9 +1907,8 @@ function commonErrors(events, n) {
   const items = collectAttempts(events);
   const map = {};
   items.forEach(it => {
-    const t = it.errorType;
-    if (!t || t === 'unsimplified-but-correct') return;
-    map[t] = (map[t] || 0) + 1;
+    const ts = (it.errorTypes && it.errorTypes.length) ? it.errorTypes : (it.errorType ? [it.errorType] : []);
+    ts.forEach(t => { if (!t || t === 'unsimplified-but-correct') return; map[t] = (map[t] || 0) + 1; });
   });
   return Object.keys(map).map(k => ({ type: k, n: map[k] })).sort((a, b) => b.n - a.n || a.type.localeCompare(b.type)).slice(0, n || 3);
 }
@@ -1823,7 +1952,266 @@ function wrapGenerators() {
 }
 wrapGenerators();
 
-if (window.U2) Object.assign(window.U2, { SKILL_CATALOG, MISCONCEPTION_CATALOG, classifyError, applySkillMeta, paramsFromExpr, rawAnswerOf, watchedBefore, weakestSubskills, commonErrors, diagnosticSummaryLines, GEN_SKILLS });
+if (window.U2) Object.assign(window.U2, { SKILL_CATALOG, MISCONCEPTION_CATALOG, classifyError, classifyErrors, sigDigits, digitAnalysis, applySkillMeta, paramsFromExpr, rawAnswerOf, watchedBefore, weakestSubskills, commonErrors, diagnosticSummaryLines, GEN_SKILLS });
+
+'use strict';
+/* =====================================================================================
+   REVIEW QUEUE ENGINE (generic: reuse unchanged in future unit sites)
+   Reads REVIEW_QUEUE / QUEUE_KEY (src/00-queue-config.js) and QUEUE_GENERATORS (09).
+   Persists only in its own localStorage key; never touches pavitro_unit2_v1.
+   ===================================================================================== */
+const QUEUE_SKIP_KEY = QUEUE_KEY + '_skip_session';
+
+function queueLoad() {
+  try { const o = JSON.parse(localStorage.getItem(QUEUE_KEY) || 'null'); if (o && typeof o === 'object' && o.items) return o; } catch (e) { }
+  return { v: 1, items: {} };
+}
+function queueSave(S) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(S)); } catch (e) { } }
+function queueClear() { try { localStorage.removeItem(QUEUE_KEY); sessionStorage.removeItem(QUEUE_SKIP_KEY); } catch (e) { } }
+function localTodayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function queueBypassed(id) { try { return (JSON.parse(sessionStorage.getItem(QUEUE_SKIP_KEY) || '[]')).indexOf(id) >= 0; } catch (e) { return false; } }
+function queueSetBypass(id) { try { const a = JSON.parse(sessionStorage.getItem(QUEUE_SKIP_KEY) || '[]'); if (a.indexOf(id) < 0) a.push(id); sessionStorage.setItem(QUEUE_SKIP_KEY, JSON.stringify(a)); } catch (e) { } }
+function queueItem(id) { return REVIEW_QUEUE.find(i => i.id === id) || null; }
+function queueStatus(item, S) { const st = (S || queueLoad()).items[item.id] || {}; return st.doneAt ? 'done' : 'pending'; }
+function queueActive() { const today = localTodayISO(); return REVIEW_QUEUE.filter(i => !i.assignedOn || i.assignedOn <= today); }
+function queuePending() { const S = queueLoad(); return queueActive().filter(i => queueStatus(i, S) === 'pending'); }
+/* the first pending item that gates this lesson (null when none, or skipped for this visit) */
+function queueGate(lessonId) {
+  return queuePending().find(i => i.before != null && lessonId >= i.before && !queueBypassed(i.id)) || null;
+}
+function queueSkip(id, from) {
+  const S = queueLoad(), st = S.items[id] || (S.items[id] = {}), item = queueItem(id) || {};
+  st.skips = (st.skips || 0) + 1; st.lastSkipAt = nowISO(); queueSave(S); queueSetBypass(id);
+  logEvent({ type: 'queue', action: 'skip', t: nowISO(), itemId: id, title: item.title || null, before: item.before == null ? null : item.before, from: from || null, skipsTotal: st.skips });
+}
+function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+function qSetInfo(item) {
+  const s = item.set || {}; const n = s.count || 4, m = s.minutes || 2;
+  return { n, m, label: n + ' question' + (n === 1 ? '' : 's') + ' · about ' + m + ' minute' + (m === 1 ? '' : 's') + (s.type === 'estimate-first' ? ' · estimate first!' : '') };
+}
+
+/* ---------- home page ---------- */
+function queueHomeHTML() {
+  const S = queueLoad(), act = queueActive(), pend = act.filter(i => queueStatus(i, S) === 'pending'), done = act.filter(i => queueStatus(i, S) === 'done');
+  let h = '';
+  pend.forEach((it, k) => {
+    const inf = qSetInfo(it), st = S.items[it.id] || {};
+    const head = it.before != null ? `Before lesson ${it.before}: ${esc(it.title)}` : esc(it.title);
+    h += `<section class="queuebox ${k ? 'small' : ''}" data-queue-item="${esc(it.id)}"><div class="qtag">${it.emoji || '⭐'} Do this first</div><h2>${head}</h2><p>${esc(it.why)}</p><p class="muted">${inf.label}</p><p><a class="btn big" href="#/queue/${esc(it.id)}" data-queue-start="${esc(it.id)}">▶ Start ${esc(it.title.toLowerCase())}</a></p>${st.skips ? '<p class="muted" style="font-size:.85rem">You skipped this last time. It only takes a couple of minutes, and it makes the next lesson easier.</p>' : ''}</section>`;
+  });
+  if (done.length) h += `<div class="queuedone">${done.map(i => { const st = S.items[i.id]; return `<div>✅ <b>${esc(i.title)}</b> done${st.doneAt ? ' · ' + fmtDay(st.doneAt) : ''}${st.lastScore != null ? ' · ' + st.lastScore + '/' + st.lastTotal + ' exact' : ''}</div>`; }).join('')}</div>`;
+  return h;
+}
+function queueLessonCardNudge(lessonId) {
+  const g = queueGate(lessonId); if (!g) return '';
+  return `<div class="gatebar"><b>${g.emoji || '⭐'} Do your ${esc(g.title.toLowerCase())} first</b><div style="margin-top:6px"><a class="btn small" href="#/queue/${esc(g.id)}">Start ${esc(g.title.toLowerCase())}</a> <button class="linkbtn tiny" data-queue-skip="${esc(g.id)}" data-lesson="${lessonId}" data-from="home-lesson-card">skip anyway</button></div></div>`;
+}
+function wireQueueHome(root) {
+  $$('[data-queue-start]', root).forEach(a => a.addEventListener('click', () => { }));
+  $$('[data-queue-skip]', root).forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); queueSkip(b.dataset.queueSkip, b.dataset.from); location.hash = '#/lesson/' + b.dataset.lesson; }));
+}
+/* shown instead of a lesson when a queue item gates it */
+function renderQueueGate(lessonId, g) {
+  const inf = qSetInfo(g);
+  app().innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › Lesson ${lessonId}</div><section class="queuebox"><div class="qtag">${g.emoji || '⭐'} Do this first</div><h2>Before lesson ${lessonId}: ${esc(g.title)}</h2><p>${esc(g.why)}</p><p class="muted">${inf.label}</p><p><a class="btn big" href="#/queue/${esc(g.id)}">▶ Start ${esc(g.title.toLowerCase())}</a></p><p style="margin-top:14px"><button class="linkbtn tiny" id="gate-skip">skip anyway</button></p></section>`;
+  $('#gate-skip').onclick = () => { queueSkip(g.id, 'lesson-page'); renderLesson(lessonId, (location.hash.split('/')[3]) || undefined); };
+}
+
+/* ---------- runner ---------- */
+function queueMakeQuestions(item) {
+  const s = item.set, n = s.count || 4, out = [];
+  const gens = s.generators ? s.generators.map(k => QUEUE_GENERATORS[k]) : [QUEUE_GENERATORS[s.generator]];
+  const names = s.generators ? s.generators : [s.generator];
+  for (let i = 0; i < n; i++) {
+    const gi = i % gens.length, g = gens[gi];
+    const q = g(i, n); if (typeof applySkillMeta === 'function') applySkillMeta(q, g.name || names[gi]);
+    out.push(q);
+  }
+  return out;
+}
+function qNumber(info) { return info && info.q ? info.q.n / info.q.d : NaN; }
+function powerOfTenWords(ratio) {
+  const k = Math.round(Math.log10(ratio)); if (!isFinite(k) || k === 0) return null;
+  const n = Math.abs(k) === 1 ? '10 times' : Math.abs(k) === 2 ? '100 times' : '1000 times';
+  return n + (k > 0 ? ' bigger' : ' smaller');
+}
+function estimateCheckHTML(q, v, est) {
+  const info = parseInfo(String(v)), got = qNumber(info);
+  const T = est ? est.target.n / est.target.d : null, want = q.answer.n / q.answer.d;
+  let bits = [];
+  if (est) bits.push(`<p><b>Estimate check:</b> ${esc(est.how)}. So the answer should be near <b>${est.display}</b>.</p>`);
+  const bNum = est ? parseFloat(est.b) : null, aNum = est ? parseFloat(est.a) : null;
+  if (est && isFinite(got) && T > 0) {
+    const ratio = got / T;
+    if (bNum < 1 && got >= aNum) bits.push(`<p>You multiplied by ${esc(est.b)}, which is <b>less than 1</b>, so the answer must be <b>smaller</b> than ${esc(est.a)}. Your ${esc(String(v))} is bigger, so something is off.</p>`);
+    if (ratio > 3 || ratio < 1 / 3) { const w = powerOfTenWords(ratio); bits.push(`<p>Your answer ${esc(String(v))} is far from the estimate ${est.display}${w ? ' (about ' + w.replace(' too', ',') + ')' : ''}, so the <b>decimal point</b> is probably in the wrong place.</p>`); }
+    else bits.push(`<p>Your answer ${esc(String(v))} is in the right area (near ${est.display}), so the point is about right, but the <b>digits</b> are a bit off. Look at the carrying below.</p>`);
+  }
+  return bits.join('');
+}
+function renderQueueRun(id) {
+  const item = queueItem(id); if (!item) { location.hash = '#/'; return; }
+  if (typeof touchSession === 'function') touchSession('queue');
+  const qs = queueMakeQuestions(item), N = qs.length, total = (item.set.minutes || 2) * 60;
+  const startedAt = Date.now(); let idx = 0, tShown = 0, tEstAt = null, tFirstIn = null, stage = 'estimate', est = null, timer = null; const results = [];
+  const S0 = queueLoad(); const st0 = S0.items[id] || (S0.items[id] = {}); st0.runs = (st0.runs || 0) + 1; st0.lastStartAt = nowISO(); queueSave(S0);
+  logEvent({ type: 'queue', action: 'start', t: nowISO(), itemId: id, title: item.title, before: item.before == null ? null : item.before, questions: N, minutes: item.set.minutes || 2, run: st0.runs });
+  window.__queueRun = { item, qs, results, get idx() { return idx; } };
+  const root = app();
+  function tick() {
+    const el = $('#wtimer'); if (!el) { clearInterval(timer); return; }
+    const left = total - (Date.now() - startedAt) / 1000;
+    el.textContent = left > 0 ? '⏱ ' + mmss(left) + ' left' : '⏱ ' + mmss(-left) + ' over – no rush, finish at your own pace';
+    el.classList.toggle('over', left <= 0);
+  }
+  function frame(inner) {
+    root.innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › ${esc(item.title)}</div><div class="card qcard" id="qrun"><div class="qhead"><b>${item.emoji || ''} ${esc(item.title)} · question ${idx + 1} of ${N}</b><span class="wtimer" id="wtimer"></span></div><div class="dots" aria-label="progress">${qs.map((_, i) => `<i class="${i < idx ? 'on' : ''}"></i>`).join('')}</div>${inner}</div>`;
+    tick(); if (!timer) timer = setInterval(tick, 1000);
+  }
+  function showQ() {
+    const q = qs[idx]; stage = q.estimate ? 'estimate' : 'answer'; tShown = Date.now(); tEstAt = null; tFirstIn = null; est = null;
+    const estBlock = q.estimate ? `<div class="step" id="st-est"><div class="stepn">Step 1 · Estimate first</div><p style="margin:.2em 0">Round the numbers to something easy and work out a quick estimate. About how big should the answer be?</p><div class="row"><input class="ans-in" id="est-in" inputmode="decimal" autocomplete="off" placeholder="My estimate" aria-label="My estimate"> <button class="btn" id="est-go">Check my estimate</button></div><div id="est-fb"></div></div>` : '';
+    const ansBlock = `<div class="step ${q.estimate ? 'locked' : ''}" id="st-ans"><div class="stepn">${q.estimate ? 'Step 2 · ' : ''}Exact answer</div><div class="row"><input class="ans-in" id="ans-in" data-ans inputmode="decimal" autocomplete="off" placeholder="Type your answer" aria-label="Your answer" ${q.estimate ? 'disabled' : ''}> <button class="btn" id="ans-go" ${q.estimate ? 'disabled' : ''}>Check</button></div><div id="ans-fb"></div></div>`;
+    frame(`<div class="prompt">${q.prompt}</div>${estBlock}${ansBlock}`);
+    const e1 = $('#est-in'), a1 = $('#ans-in'); const mark = () => { if (!tFirstIn) tFirstIn = Date.now(); };
+    [e1, a1].forEach(el => el && el.addEventListener('input', mark));
+    if (e1) { if (!('ontouchstart' in window)) e1.focus(); $('#est-go').onclick = submitEstimate; e1.onkeydown = e => { if (e.key === 'Enter') submitEstimate(); }; }
+    else if (a1 && !('ontouchstart' in window)) a1.focus();
+    $('#ans-go').onclick = submitAnswer; a1.onkeydown = e => { if (e.key === 'Enter') submitAnswer(); };
+  }
+  function submitEstimate() {
+    if (stage !== 'estimate') return; const q = qs[idx], inp = $('#est-in'), raw = inp.value;
+    const info = parseInfo(raw), val = qNumber(info);
+    if (!raw.trim() || !isFinite(val)) { $('#est-fb').innerHTML = '<div class="fb info">Type a rough number first, like 2.5 🙂</div>'; return; }
+    tEstAt = Date.now(); stage = 'answer';
+    const T = q.estimate.target.n / q.estimate.target.d, want = q.answer.n / q.answer.d;
+    const rel = Math.abs(val - want) / want, ratio = val / want, good = rel <= 0.4, magOk = ratio >= 1 / 3 && ratio <= 3;
+    est = { raw, value: val, target: T, targetDisplay: q.estimate.display, relativeError: Math.round(rel * 1000) / 1000, good, magnitudeOk: magOk, seconds: Math.max(0, Math.round((tEstAt - tShown) / 1000)) };
+    $('#est-fb').innerHTML = good
+      ? `<div class="fb ok">✅ Good estimate! ${esc(q.estimate.how)}. The exact answer should be near ${q.estimate.display}.</div>`
+      : `<div class="fb info">Let's make it easier: ${esc(q.estimate.how)}. So the exact answer should be somewhere near <b>${q.estimate.display}</b>. Keep that in mind!</div>`;
+    inp.readOnly = true; $('#est-go').disabled = true; $('#st-ans').classList.remove('locked');
+    const a1 = $('#ans-in'); a1.disabled = false; $('#ans-go').disabled = false; if (!('ontouchstart' in window)) a1.focus();
+  }
+  function submitAnswer() {
+    const q = qs[idx]; if (stage === 'done') return; if (stage === 'estimate') { $('#est-fb').innerHTML = '<div class="fb info">Do your estimate first 🙂</div>'; return; }
+    const v = $('#ans-in').value, r = checkAnswer(q, v);
+    if (r.status === 'empty') { $('#ans-fb').innerHTML = '<div class="fb info">Type your answer first 🙂</div>'; return; }
+    if (r.status === 'invalid') { $('#ans-fb').innerHTML = `<div class="fb info">${r.msg}</div>`; return; }
+    stage = 'done'; const ok = r.status === 'ok', now = Date.now();
+    const types = ok ? [] : (typeof classifyErrors === 'function' ? classifyErrors(q, v, r) : ['unclassified']);
+    const seconds = Math.max(0, Math.round((now - tShown) / 1000));
+    let fbh;
+    if (ok) fbh = `<div class="fb ok">✅ Correct! ${esc(q.ans)}${est ? ' — it matches your estimate nicely.' : ''}</div>`;
+    else {
+      const dc = types.indexOf('dropped-carry') >= 0 ? '<p>👀 It looks like a <b>carry went missing</b> in the multiplying.</p>' : '';
+      fbh = `<div class="fb no">❌ Not quite. The correct answer is <b>${esc(q.ans)}</b>.</div><div class="fb info" style="font-weight:400">${estimateCheckHTML(q, v, q.estimate)}${dc}${q.carryHTML || ''}<p><b>Full working:</b></p>${q.working}</div>`;
+    }
+    $('#ans-fb').innerHTML = fbh; $('#ans-in').readOnly = true; $('#ans-go').outerHTML = `<button class="btn grn" id="q-next">${idx + 1 < N ? 'Next question ▶' : 'Finish ▶'}</button>`;
+    $('#q-next').onclick = next; if (!('ontouchstart' in window)) $('#q-next').focus();
+    const raw = typeof rawAnswerOf === 'function' ? rawAnswerOf(q, v) : String(v);
+    const estLog = est ? { raw: est.raw, value: est.value, target: est.target, targetDisplay: est.targetDisplay, relativeError: est.relativeError, good: est.good, magnitudeOk: est.magnitudeOk, secondsToEstimate: est.seconds } : null;
+    const gotN = qNumber(parseInfo(String(v)));
+    const rec = { type: 'queue-question', t: nowISO(), itemId: id, n: idx + 1, lesson: q.lesson, lessonTitle: lessonTitle(q.lesson), generator: q.generator || null, skill: q.skill || null, subskills: q.subskills || [], params: q.params || {}, question: plainText(q.prompt), estimate: estLog, estimateVsAnswer: (est && isFinite(gotN) && est.target) ? Math.round(gotN / est.target * 1000) / 1000 : null, rawAnswer: raw, answer: plainText(esc(v)), correctAnswer: q.ans, correct: ok, errorType: types.length ? types[0] : null, errorTypes: types, hint: false, seconds, timeToFirstAnswerSeconds: Math.max(0, Math.round((now - tShown) / 1000)), timeToFirstInputSeconds: tFirstIn ? Math.max(0, Math.round((tFirstIn - tShown) / 1000)) : null, tries: 1, watchedBefore: (typeof watchedBefore === 'function' ? watchedBefore(q.lesson) : { animation: false, example: false }) };
+    results.push(rec); logEvent(rec);
+  }
+  function next() { idx++; if (idx < N) showQ(); else finish(); }
+  function finish() {
+    clearInterval(timer);
+    const secs = Math.round((Date.now() - startedAt) / 1000), exact = results.filter(r => r.correct).length, estGood = results.filter(r => r.estimate && r.estimate.good).length, estN = results.filter(r => r.estimate).length;
+    const S = queueLoad(), st = S.items[id] || (S.items[id] = {});
+    st.doneAt = nowISO(); st.lastScore = exact; st.lastTotal = N; st.lastEstimateGood = estGood; st.lastEstimateTotal = estN; st.lastSeconds = secs; queueSave(S);
+    logEvent({ type: 'queue', action: 'complete', t: nowISO(), itemId: id, title: item.title, before: item.before == null ? null : item.before, run: st.runs, seconds: secs, withinTarget: secs <= total * 1.25, score: exact, total: N, estimatesGood: estGood, estimatesTotal: estN, questions: results.map(r => ({ n: r.n, question: r.question, estimateRaw: r.estimate ? r.estimate.raw : null, estimateGood: r.estimate ? r.estimate.good : null, rawAnswer: r.rawAnswer, correct: r.correct, errorTypes: r.errorTypes })) });
+    const nextL = item.before != null ? LESSONS.find(l => l.id === item.before) : null;
+    window.scrollTo(0, 0);
+    root.innerHTML = `<div class="crumb"><a href="#/">Unit 2</a> › ${esc(item.title)}</div><div class="card" style="text-align:center"><div class="score">${exact}/${N}</div><p style="font-size:1.2rem">${exact === N ? 'Perfect warm-up! 🌟' : exact >= N - 1 ? 'Great warm-up! 🎉' : 'Nice effort! 💪 Estimating first is a habit that gets easier.'}</p><p class="muted">Exact answers right: ${exact}/${N}${estN ? ' · good estimates: ' + estGood + '/' + estN : ''} · time ${mmss(secs)}</p><p>✅ Ticked off your queue!</p><p style="margin-top:14px">${nextL ? `<a class="btn" style="text-decoration:none;display:inline-block" href="#/lesson/${nextL.id}">Go to lesson ${nextL.id} ▶</a> ` : ''}<a class="btn sec" style="text-decoration:none;display:inline-block" href="#/">Back to home</a></p></div>`;
+    setNavPill();
+  }
+  showQ();
+}
+
+/* ---------- export + summary ---------- */
+function queueExport() {
+  const S = queueLoad();
+  return { key: QUEUE_KEY, items: REVIEW_QUEUE.map(i => { const st = S.items[i.id] || {}; return { id: i.id, title: i.title, assignedOn: i.assignedOn, before: i.before == null ? null : i.before, why: i.why, feedback: i.feedback || null, set: i.set, status: st.doneAt ? 'done' : 'pending', runs: st.runs || 0, skips: st.skips || 0, lastSkipAt: st.lastSkipAt || null, doneAt: st.doneAt || null, lastScore: st.lastScore == null ? null : st.lastScore, lastTotal: st.lastTotal == null ? null : st.lastTotal, lastEstimateGood: st.lastEstimateGood == null ? null : st.lastEstimateGood, lastEstimateTotal: st.lastEstimateTotal == null ? null : st.lastEstimateTotal, lastSeconds: st.lastSeconds == null ? null : st.lastSeconds }; }) };
+}
+function queueSummaryLines(data) {
+  const q = data.queue || { items: [] }, ev = data.events || [], lines = [];
+  lines.push(''); lines.push('REVIEW QUEUE (work set after feedback, to do before the next lesson)');
+  if (!q.items.length) { lines.push('  Nothing has been assigned yet.'); return lines; }
+  q.items.forEach(i => {
+    const lessonTxt = i.before != null ? ', before lesson ' + i.before : '';
+    let st;
+    if (i.status === 'done') st = 'DONE on ' + fmtDay(i.doneAt) + (i.lastScore != null ? ' — ' + i.lastScore + '/' + i.lastTotal + ' exact answers right' : '') + (i.lastEstimateTotal ? ', ' + i.lastEstimateGood + '/' + i.lastEstimateTotal + ' good estimates' : '') + (i.lastSeconds != null ? ', took ' + fmtDuration(i.lastSeconds) : '');
+    else if (i.skips) st = 'PENDING — skipped ' + i.skips + ' time' + (i.skips === 1 ? '' : 's') + ' (last ' + fmtDay(i.lastSkipAt) + ')' + (i.runs ? ', started ' + i.runs + ' time' + (i.runs === 1 ? '' : 's') + ' but not finished' : '');
+    else st = 'PENDING' + (i.runs ? ' — started ' + i.runs + ' time' + (i.runs === 1 ? '' : 's') + ' but not finished' : ' — not started');
+    lines.push('  • ' + i.title + ' (assigned ' + fmtDay(i.assignedOn + 'T12:00:00') + lessonTxt + '): ' + st);
+    if (i.skips && i.status === 'done') lines.push('      (skipped ' + i.skips + ' time' + (i.skips === 1 ? '' : 's') + ' before doing it)');
+    const miss = ev.filter(e => e.type === 'queue-question' && e.itemId === i.id && e.correct === false).slice(-4);
+    miss.forEach(m => lines.push('      Missed: ' + m.question + ' → answered ' + m.rawAnswer + ' (correct ' + m.correctAnswer + ')' + (m.errorTypes && m.errorTypes.length ? ' [' + m.errorTypes.join(' + ') + ']' : '')));
+  });
+  return lines;
+}
+if (window.U2) Object.assign(window.U2, { REVIEW_QUEUE, QUEUE_KEY, queueLoad, queueSave, queueGate, queuePending, queueSkip, queueExport, queueSummaryLines, queueMakeQuestions, renderQueueRun, carryRows });
+
+'use strict';
+/* ===== question sets for the review queue (unit-specific; the engine in 08-queue.js is generic) =====
+   A generator is a function (slot, count) -> question. For `estimate-first` sets the question also
+   carries q.estimate = { target: Q, display, how, roundedA }. Add new generators here and register them. */
+
+function carryRows(Nstr, m) {
+  /* long multiplication of a whole number (digits Nstr) by a single digit m, showing every carry */
+  const digs = String(Nstr).split('').map(Number), rows = []; let carry = 0, out = '';
+  for (let i = digs.length - 1; i >= 0; i--) {
+    const prod = digs[i] * m + carry, w = prod % 10, c = Math.floor(prod / 10);
+    rows.push({ d: digs[i], carryIn: carry, prod, write: w, carryOut: c, last: i === 0 });
+    out = (i === 0 ? String(prod) : String(w)) + out; carry = c;
+  }
+  return { rows, result: out };
+}
+function carryWorkingHTML(Nstr, mStr) {
+  if (!/^\d$/.test(String(mStr))) return '';
+  const m = +mStr, r = carryRows(Nstr, m);
+  const li = r.rows.map(x => `<li>${x.d} × ${m}${x.carryIn ? ' + ' + x.carryIn + ' (carried)' : ''} = <b>${x.prod}</b>${x.last ? ` → write <b>${x.prod}</b>` : ` → write <b>${x.write}</b>${x.carryOut ? ' and <b>carry ' + x.carryOut + '</b>' : ''}`}</li>`).join('');
+  return `<p><b>Carry check</b> (right to left, don't lose the carries!):</p><ol class="carryrows">${li}</ol><p>So ${Nstr} × ${m} = <b>${r.result}</b>.</p>`;
+}
+function estRound(a) {
+  /* easy rounding: under 10 -> nearest whole, 10+ -> nearest ten (halves go up) */
+  const q = decToQ(a), v = q.n / q.d;
+  return v < 10 ? Math.floor(v + 0.5) : Math.floor(v / 10 + 0.5) * 10;
+}
+function gEstMul(slot) {
+  const s = (slot == null ? ri(0, 3) : slot) % 4; let A, B;
+  if (s === 0) { A = String(nz(ri(12, 69))); B = '0.' + pick([2, 3, 4, 5, 6, 7, 8]); }                               /* whole × tenths */
+  else if (s === 1) { do { A = ri(2, 9) + '.' + ri(1, 9) + '5'; B = '0.' + pick([3, 4, 6, 7, 8, 9]); } while (A === '7.75' && B === '0.3'); } /* hundredths × tenths, carries */
+  else if (s === 2) { A = ri(3, 9) + '.' + ri(1, 9); B = '0.' + pick([3, 4, 6, 7, 8]); }                             /* tenths × tenths, multiplier < 1 */
+  else { A = String(nz(ri(12, 95))); B = '0.0' + pick([2, 3, 4, 5, 6, 7, 8]); }                                     /* whole × hundredths */
+  return gEstMulFor(A, B);
+}
+function gEstMulFor(A, B) {
+  const a = decParts(A), b = decParts(B), P = a.N * b.N, ans = trimDec(fmtScaled(P, a.dp + b.dp));
+  const ra = estRound(A), target = qmul(Q(ra, 1), decToQ(B)), disp = qToDec(target);
+  const carry = carryWorkingHTML(String(a.N), String(b.N));
+  const tags = ['estimate-first', 'multiplier-less-than-one'];
+  if (carry && carryRows(String(a.N), b.N).rows.some(r => r.carryOut > 0)) tags.push('carry-in-multiplication');
+  const working = `<div class="working"><p><b>Estimate:</b> ${A} is about ${ra}, so ${ra} × ${B} = <b>${disp}</b>.</p><p><b>Ignore the points:</b> ${a.N} × ${b.N} = ${P}.</p>${carry}<p><b>Count decimal places:</b> ${a.dp} + ${b.dp} = ${a.dp + b.dp}, so the answer has ${a.dp + b.dp} decimal place${a.dp + b.dp === 1 ? '' : 's'}: <b class="ans">${ans}</b>. That is close to the estimate ${disp} ✓</p></div>`;
+  const q = mkNum({ lesson: 2, prompt: `Work out <b>${A} × ${B}</b>`, expr: `${A} × ${B}`, answer: decToQ(ans), ans,
+    hint: `Estimate: round ${A} to ${ra}, then work out ${ra} × ${B}.`, working, subskills: tags,
+    estimate: { target, display: disp, roundedA: ra, how: `${A} ≈ ${ra}, so ${ra} × ${B} ≈ ${disp}`, a: A, b: B },
+    carryHTML: carry, params: { a: A, b: B, op: '×' } });
+  return q;
+}
+
+/* registry: key used in REVIEW_QUEUE[].set.generator (or in set.generators for type 'practice') */
+const QUEUE_GENERATORS = { estMul: gEstMul, gMul: gMul, gAdd: gAdd, gSub: gSub, gMulWord: gMulWord, gDecByWhole: gDecByWhole, gDecByDec: gDecByDec, gFracDiv: gFracDiv };
+if (typeof GEN_SKILLS !== 'undefined') GEN_SKILLS.gEstMul = 'multiply-decimals';
+if (typeof SKILL_CATALOG !== 'undefined') {
+  SKILL_CATALOG['estimate-first'] = { kind: 'subskill', title: 'Estimate first', description: 'Round the numbers and work out a quick estimate before the exact calculation, then check the answer against it.' };
+  SKILL_CATALOG['multiplier-less-than-one'] = { kind: 'subskill', title: 'Multiplying by a number less than 1', description: 'Multiplying by a decimal below 1 (like 0.3) makes the answer smaller than the other number.' };
+  SKILL_CATALOG['carry-in-multiplication'] = { kind: 'subskill', title: 'Carrying in multiplication', description: 'Keep every carried digit when multiplying the digits (for example 775 × 3).' };
+}
+
+if (window.U2) Object.assign(window.U2, { QUEUE_GENERATORS, gEstMul, gEstMulFor, carryWorkingHTML });
 
 </script>
 </body>
