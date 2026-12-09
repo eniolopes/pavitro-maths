@@ -1285,6 +1285,8 @@ const SCHEMA_VERSION = 3;
        queue-question gains steps[] (per-step answers for multi-step items), extra (asked as an extra question), phase; export.queue items gain
        target, attempts, lastTargetMet, covers, extraAsked; snapshot.lessons gain computationInStreak, computationItemsLogged,
        multipleChoiceItemsLogged, masteryThin; new error types (see misconceptions). */
+/*   3 (9 Dec 2026 wording fix, no version bump): the step-1 (magnitude) entry in queue-question steps[] may carry data.estBand = 'ok' | 'close' | 'far'
+       (how close the typed rough number was: ok = within 2x of the answer, close = within 3x, far = more); additive, older entries simply lack it. */
 const UNIT_ID = 'grade6-unit2';
 const UNIT_TITLE = 'Arithmetic with rational numbers';
 const MAX_EVENTS = 8000;
@@ -1508,7 +1510,7 @@ function buildExport() {
         : 'No detailed activity log yet. This device was used before the progress log was added, or no work has been recorded since. Current streaks, mastery and quiz scores are in snapshot.')
       : (events.length ? null : 'No work has been recorded on this device yet.'),
     sessions: (log.sessions || []).map(publicSession),
-    schemaChangelog: { 1: 'Activity log, sessions, skills and misconceptions maps, per-attempt diagnostics.', 2: 'Adds errorTypes[] (all components; errorType is the primary), error type dropped-carry, event types queue (start/skip/complete) and queue-question (estimate-first warm-up answers with estimate accuracy), top-level queue (assigned review items and status), schemaChangelog.' , 3: 'Adds engagement fields on view events (id, stepsTotal, stepsSeen, maxStep, fractionSeen, seconds, interactions, showAll, skimmed), qKind, idleGapSeconds, idleTotalSeconds and activeSeconds on practice and queue-question events, queue events intro and batch-end plus targetMet, queue-question steps[] extra phase, export.queue target attempts lastTargetMet covers extraAsked, snapshot computationInStreak computationItemsLogged multipleChoiceItemsLogged masteryThin, and new error types: divisor-shift-only, shifted-dividend-wrong-places, divisor-not-moved, dividend-not-moved, shifted-divisor-wrong-places, missing-zero-placeholder, stopped-early, digits-only-estimate, divide-step-slip, multiply-step-slip, subtract-step-slip, bring-down-slip, decimal-point-misplaced-in-quotient.'},
+    schemaChangelog: { 1: 'Activity log, sessions, skills and misconceptions maps, per-attempt diagnostics.', 2: 'Adds errorTypes[] (all components; errorType is the primary), error type dropped-carry, event types queue (start/skip/complete) and queue-question (estimate-first warm-up answers with estimate accuracy), top-level queue (assigned review items and status), schemaChangelog.' , 3: 'Adds engagement fields on view events (id, stepsTotal, stepsSeen, maxStep, fractionSeen, seconds, interactions, showAll, skimmed), qKind, idleGapSeconds, idleTotalSeconds and activeSeconds on practice and queue-question events, queue events intro and batch-end plus targetMet, queue-question steps[] extra phase, export.queue target attempts lastTargetMet covers extraAsked, snapshot computationInStreak computationItemsLogged multipleChoiceItemsLogged masteryThin, and new error types: divisor-shift-only, shifted-dividend-wrong-places, divisor-not-moved, dividend-not-moved, shifted-divisor-wrong-places, missing-zero-placeholder, stopped-early, digits-only-estimate, divide-step-slip, multiply-step-slip, subtract-step-slip, bring-down-slip, decimal-point-misplaced-in-quotient. Also (9 Dec 2026 wording fix): the step-1 magnitude entry in queue-question steps[] may carry data.estBand (ok | close | far).'},
     queue: (typeof queueExport === 'function' ? queueExport() : { key: null, items: [] }),
     skills: (typeof SKILL_CATALOG !== 'undefined' ? SKILL_CATALOG : {}),
     misconceptions: (typeof MISCONCEPTION_CATALOG !== 'undefined' ? MISCONCEPTION_CATALOG : {}),
@@ -2276,7 +2278,8 @@ function queueMakeQuestions(item, startSlot, n) {
 }
 function qNumber(info) { return info && info.q ? info.q.n / info.q.d : NaN; }
 function powerOfTenWords(ratio) {
-  const k = Math.round(Math.log10(ratio)); if (!isFinite(k) || k === 0) return null;
+  /* only claim "about 10/100/1000 times" when the ratio really is (within 25%) a power of ten */
+  const lg = Math.log10(ratio), k = Math.round(lg); if (!isFinite(k) || k === 0 || Math.abs(lg - k) > Math.log10(1.25)) return null;
   const n = Math.abs(k) === 1 ? '10 times' : Math.abs(k) === 2 ? '100 times' : '1000 times';
   return n + (k > 0 ? ' bigger' : ' smaller');
 }
@@ -2289,8 +2292,10 @@ function estimateCheckHTML(q, v, est) {
   if (est && isFinite(got) && T > 0) {
     const ratio = got / T;
     if (est.op !== '÷' && bNum < 1 && got >= aNum) bits.push(`<p>You multiplied by ${esc(est.b)}, which is <b>less than 1</b>, so the answer must be <b>smaller</b> than ${esc(est.a)}. Your ${esc(String(v))} is bigger, so something is off.</p>`);
-    if (ratio > 3 || ratio < 1 / 3) { const w = powerOfTenWords(ratio); bits.push(`<p>Your answer ${esc(String(v))} is far from the estimate ${est.display}${w ? ' (about ' + w + ')' : ''}, so the <b>decimal point</b> is probably in the wrong place.</p>`); }
-    else bits.push(`<p>Your answer ${esc(String(v))} is in the right area (near ${est.display}), so the point is about right, but the <b>digits</b> are a bit off. Look at the working below.</p>`);
+    const tenfold = isFinite(ratio) && ratio > 0 && (ratio >= 8 || ratio <= 1 / 8);
+    if (tenfold) { const w = powerOfTenWords(ratio); bits.push(`<p>Your answer ${esc(String(v))} is far from the estimate ${est.display}${w ? ' (about ' + w + ')' : ''}, so the <b>decimal point</b> is probably in the wrong place.</p>`); }
+    else if (ratio > 3 || ratio < 1 / 3) bits.push(`<p>Your answer ${esc(String(v))} is ${ratio > 1 ? 'bigger' : 'smaller'} than the estimate ${est.display}, so check your <b>size</b> and your digits. Look at the working below.</p>`);
+    else bits.push(`<p>Your answer ${esc(String(v))} is in the right area (near ${est.display}), so the size is about right, but the <b>digits</b> are a bit off. Look at the working below.</p>`);
   }
   return bits.join('');
 }
@@ -2641,9 +2646,39 @@ function hopHTML(A, B, n) {
     const cellHTML = cells.map((c, i) => `<span class="hc ${i >= digs.length ? 'add' : ''} ${i < pos + n ? '' : 'dim'}">${c}</span>`).join('');
     return `<div class="hoprow"><span class="hlbl">${label}</span><span class="hnum" style="--from:${pos};--to:${pos + n}">${cellHTML}<i class="hpt" style="animation-iteration-count:${Math.max(1, n)},1"></i></span><span class="harrow">→ <b>${qToDec(qmul(decToQ(str), Q(pow10(n), 1)))}</b></span></div>`;
   };
-  return `<div class="hop" aria-label="both decimal points hop ${n} place${n === 1 ? '' : 's'} right">${row('dividend', A)}${row('divisor', B)}<div class="hopnote">Both points hop <b>${n}</b> place${n === 1 ? '' : 's'} to the right (the same number of places!). Blue zeros are added to fill the gap.</div></div>`;
+  const added = [A, B].some(str => { const ip = str.split('.')[0], fp = str.split('.')[1] || ''; return ip.length + n > (ip + fp).length; });
+  return `<div class="hop" aria-label="both decimal points hop ${n} place${n === 1 ? '' : 's'} right">${row('dividend', A)}${row('divisor', B)}<div class="hopnote">Both points hop <b>${n}</b> place${n === 1 ? '' : 's'} to the right (the same number of places!).${added ? ' Blue zeros are added to fill the gap.' : ''}</div></div>`;
 }
+/* "about" number shown to the child: same grid as the estimates (>= 10 nearest 5, >= 1 nearest whole, < 1 nearest tenth) */
 function roughNice(x) { if (x >= 10) return String(Math.round(x / 5) * 5); if (x >= 1) return String(Math.round(x)); return String(Math.round(x * 10) / 10); }
+/* how good is a rough "about" number? ratio = typed / exact answer.
+   ok   : within a factor of 2 of the exact answer AND of the "about" number we show (so the number we would say ourselves is always accepted, e.g. "about 1" for 0.8)
+   close: within a factor of 3 (a sensible try; accepted on the last try but never called a good estimate)
+   far  : more than 3x off */
+function roughBand(val, exact) {
+  const r = parseFloat(roughNice(exact)), v1 = val / exact, v2 = val / r, inBand = (x, f) => x >= 1 / f - 1e-9 && x <= f + 1e-9;
+  if (inBand(v1, 2) && inBand(v2, 2)) return 'ok';
+  if (inBand(v1, 3)) return 'close';
+  return 'far';
+}
+/* step-1 explanation for "dividing by a decimal less than 1". Every claim is checked against the real numbers:
+   - dividing by a number less than 1 always makes the answer bigger than the dividend (true for every generated case, B < 1);
+   - "lots of Bs fit into A" is only said when at least 2 whole Bs fit (answer >= 2);
+   - when fewer than one B fits (A < B) it says so and points out the answer is below 1 but still bigger than A. */
+function magExplain(A, B, exact) {
+  const a = parseFloat(A), b = parseFloat(B), about = roughNice(exact), Bs = B + 's';
+  const rule = `${B} is less than 1, so the answer is <b>bigger</b> than ${A}.`;
+  if (b < a) {
+    if (exact >= 2) return `${rule} Lots of ${Bs} fit into ${A}: about ${about}.`;
+    return `${rule} More than one ${B} fits into ${A}, but not two: about ${about}.`;
+  }
+  if (b === a) return `${rule} Exactly one ${B} fits into ${A}, so the answer is 1.`;
+  return `${rule} Less than one whole ${B} fits into ${A}, so the answer is less than 1. It's about ${about}, which is still bigger than ${A}.`;
+}
+function magWrongDir(A, B) {
+  const Bs = B + 's';
+  return `You chose smaller, but dividing by a number <b>less than 1</b> makes the answer <b>bigger</b> than ${A}.` + (parseFloat(B) <= parseFloat(A) ? '' : ` Even though ${A} is smaller than ${B}, splitting it into pieces of ${B} gives a number bigger than ${A}.`);
+}
 function gMovePts(slot) {
   const t = (slot == null ? ri(0, 5) : slot) % 6; let A, B;
   const dec1 = (N) => trimDec(fmtScaled(N, 1));
@@ -2665,12 +2700,16 @@ function gMovePts(slot) {
     check(vals, tryNo, final) {
       const info = parseInfo(String(vals.v || '')), val = qNumber(info);
       if (!vals.dir || !vals.v || !isFinite(val)) return { status: 'invalid', html: 'Choose bigger or smaller, and type a rough number 🙂' };
-      const dOk = vals.dir === dirOk, ratio = val / exact, eOk = ratio >= 1 / 3 && ratio <= 3;
-      const data = { dir: vals.dir, dirOk: dOk, estRaw: vals.v, estValue: val, estOk: eOk, exactApprox: roughNice(exact), tries: tryNo };
-      if (dOk && eOk) return { status: 'ok', data, html: `✅ Yes! ${B} is less than 1, so lots of ${B}s fit into ${A}: the answer is <b>bigger</b>, about ${roughNice(exact)}. Keep that in mind.` };
-      const msg = !dOk ? `Dividing by a number <b>less than 1</b> makes the answer <b>bigger</b>: lots of ${B}s fit into ${A}.` : `Hmm, is that about right? Try it: how many ${B}s fit in 1? Then how many in ${A}?`;
+      const dOk = vals.dir === dirOk, band = roughBand(val, exact), eOk = band === 'ok';
+      const data = { dir: vals.dir, dirOk: dOk, estRaw: vals.v, estValue: val, estBand: band, estOk: eOk, exactApprox: roughNice(exact), tries: tryNo };
+      if (dOk && eOk) return { status: 'ok', data, html: `✅ Yes! ${magExplain(A, B, exact)} Keep that in mind.` };
+      if (dOk && band === 'close' && final) return { status: 'wrong', data, errorTypes: [], html: `Close! You got the direction right. ${magExplain(A, B, exact)} Let's carry on.` };
+      let msg;
+      if (!dOk) msg = magWrongDir(A, B);
+      else if (band === 'close') msg = `The direction is right, but your rough number is a bit off. ${parseFloat(B) < parseFloat(A) ? `How many ${B}s fit into ${A}?` : `Try it: how many ${B}s fit in 1? Then how many in ${A}?`}`;
+      else msg = `The direction is right, but that rough number is far off. ${parseFloat(B) < parseFloat(A) ? `How many ${B}s fit into ${A}?` : `Try it: how many ${B}s fit in 1? Then how many in ${A}?`} Watch out for the decimal point in your rough number.`;
       if (!final) return { status: 'retry', html: msg + ' Have another go!', errorTypes: [], data };
-      return { status: 'wrong', data, errorTypes: [], html: `${msg} The answer should be bigger than ${A}, about <b>${roughNice(exact)}</b>.` };
+      return { status: 'wrong', data, errorTypes: [], html: `${msg} ${magExplain(A, B, exact)}` };
     } };
   const shift = { id: 'shift', label: 'Step 2 · Make the divisor whole: move BOTH points', maxTries: 2, button: 'Check',
     html: `<p style="margin:.2em 0">To make <b>${B}</b> a whole number, hop its point to the right. The point in <b>${A}</b> must hop the <b>same number of places</b>.</p>`,
@@ -2697,7 +2736,8 @@ function gMovePts(slot) {
   ansStep.label = 'Step 3 · Now divide'; ansStep.html = `<p style="margin:.2em 0">${A} ÷ ${B} is the same as <b>${nA} ÷ ${nB}</b>. Work it out (use long division if you need to).</p>`;
   q.wrongHTML = (v, types) => {
     const gotN = qNumber(parseInfo(String(v)));
-    let h = `<p><b>Check with your first step:</b> ${B} is less than 1, so the answer should be <b>bigger</b> than ${A}, about ${roughNice(exact)}.${isFinite(gotN) && gotN < parseFloat(A) ? ` Your ${esc(String(v))} is smaller than ${A}, so something is off.` : ''}</p>`;
+    const small = isFinite(gotN) && gotN < parseFloat(A);
+    let h = `<p><b>Check with your first step:</b> ${magExplain(A, B, exact)}${small ? ` Your ${esc(String(v))} is smaller than ${A}, so something is off.` : ''}</p>`;
     if (types.indexOf('divisor-shift-only') >= 0) h += `<p>👀 It looks like the divisor's point was ignored: that is ${A} ÷ ${nB.replace(/^0+/, '')} instead of ${nA} ÷ ${nB}. <b>Both</b> points must hop ${n} place${n === 1 ? '' : 's'}.</p>`;
     return h + hopHTML(A, B, n);
   };
@@ -2780,7 +2820,7 @@ if (typeof SKILL_CATALOG !== 'undefined') {
   SKILL_CATALOG['zero-placeholder'] = { kind: 'subskill', title: 'Zero placeholder in the quotient', description: 'When the divisor does not fit, write 0 in the quotient and bring down the next digit (for example 52 ÷ 25 = 2.08).' };
   SKILL_CATALOG['remainder-to-decimal'] = { kind: 'subskill', title: 'Remainder to decimal', description: 'Turn a remainder into a decimal by adding a decimal point and zeros and carrying on (for example 61 ÷ 4 = 15.25).' };
 }
-if (window.U2) Object.assign(window.U2, { QUEUE_GENERATORS, QUEUE_INTROS, gEstMul, gEstMulFor, gMovePts, gLongDiv, ldBuild, hopHTML, carryWorkingHTML });
+if (window.U2) Object.assign(window.U2, { QUEUE_GENERATORS, QUEUE_INTROS, gEstMul, gEstMulFor, gMovePts, gLongDiv, ldBuild, hopHTML, carryWorkingHTML, roughNice, roughBand, magExplain });
 
 </script>
 </body>
